@@ -1,0 +1,14 @@
+{
+  "chainId": 84532,
+  "deployer": "0x8F058fE6b568D97f85d517Ac441b52B95722fDDe",
+  "BenchHarness": "0xb2Ec889eDcB8d1c3DfF0A522eCb32Cf51E9e9f17",
+  "fireblocks_f1600_helper": "0xD56B65B4C2173FEc1E601261F25AFf903fDf7fF9",
+  "fireblocks_key_blob": "0xeEA022a2A6A33889623102BC5e5E1B10e2eE6166",
+  "MLDSA44Verifier": "0xbc53fEC2604f906FFA463a8F2b46be006f0202e5",
+  "txs": {
+    "BenchHarness": {"hash": "0x4622e4f575cadcfec7355cae41cdbd6aca21f2edc243cbee2a2bf523edef2fcb", "block": 76032394, "gas": 159479},
+    "MLDSA44Verifier": {"hash": "0x1f1768d47eecdedcb964a7f5818e4496ff1f1a7d6e2c1e27ba260b4e48471807", "block": 76032395, "gas": 5175028},
+    "fireblocks_f1600_helper": {"hash": "0x8c8359331f96217d3f1c90ade7fdb25caa0f2194b36630f6a6a0221e9ba39f36", "block": 76032395, "gas": 4716322},
+    "fireblocks_key_blob": {"hash": "0x3761e7cd7dfad7f487b811e87b97502e4210759fd8da7f8f73a2ee06a846b804", "block": 76032395, "gas": 4434501}
+  }
+}
