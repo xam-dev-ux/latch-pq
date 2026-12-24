@@ -1,0 +1,9 @@
+{
+ "pre_block": 74749039,
+ "post_block": 74750872,
+ "balance_delta_wei": 934942312596949,
+ "receipt_fee_sum_wei": 934942312596949,
+ "diff_wei": 0,
+ "sender_nonce_delta": 66,
+ "txs_analyzed": 66
+}

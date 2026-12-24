@@ -1,0 +1,8 @@
+mainnet zknox_falcon_nist (6 cases; the wrong-hint case reverts early and is excluded)
+  blocks=8: n=1  gas 3,453,700 .. 3,453,700
+  blocks=9: n=5  gas 3,687,573 .. 3,689,533
+  ranges overlap: False;  mean gap 234,510 gas per extra 136-byte block
+mainnet zknox_epervier_nist (6 cases; the wrong-hint case reverts early and is excluded)
+  blocks=8: n=4  gas 3,713,294 .. 3,715,499
+  blocks=9: n=2  gas 3,951,517 .. 3,954,457
+  ranges overlap: False;  mean gap 238,223 gas per extra 136-byte block
