@@ -1,6 +1,6 @@
 // Encrypted seed file: scrypt (N=2^17, r=8, p=1) -> AES-256-GCM. The ML-DSA-44 secret key is re-derived from the 32-byte seed.
 import { createCipheriv, createDecipheriv, randomBytes, scrypt } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync, renameSync } from 'node:fs';
 import { dirname, resolve, parse } from 'node:path';
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
 import { bytesToHex } from './util.ts';
@@ -21,9 +21,22 @@ export function insideGitRepo(file: string): boolean {
   }
 }
 
-export async function createKeystore(file: string, pass: string, seed: Uint8Array = randomBytes(32)): Promise<{ publicKey: Uint8Array }> {
+/** Files that belong to a keystore: the encrypted seed and the public companions written by `keygen`. */
+const companions = (file: string) => [file, `${file}.pub.hex`, `${file}.blob.hex`];
+
+/** Refuses to touch an existing keystore unless `force`; with `force` the old files are kept under a `.replaced-<time>` name, never deleted. */
+export function guardExisting(file: string, force: boolean): string[] {
   if (insideGitRepo(file)) throw new Error(`refusing to write a key inside a git work tree: ${file}`);
-  if (existsSync(file)) throw new Error(`${file} already exists`);
+  if (!existsSync(file)) return [];
+  if (!force) throw new Error(`${file} already exists; refusing to overwrite it (if it controls a vault, overwriting means losing the funds). Use --force only if you are sure; the old files are then kept as .replaced-<time>`);
+  const stamp = Date.now();
+  const moved: string[] = [];
+  for (const f of companions(file)) if (existsSync(f)) { renameSync(f, `${f}.replaced-${stamp}`); moved.push(`${f}.replaced-${stamp}`); }
+  return moved;
+}
+
+export async function createKeystore(file: string, pass: string, seed: Uint8Array = randomBytes(32), force = false): Promise<{ publicKey: Uint8Array; moved: string[] }> {
+  const moved = guardExisting(file, force);
   const { publicKey } = ml_dsa44.keygen(seed);
   const salt = randomBytes(16);
   const iv = randomBytes(12);
@@ -36,7 +49,7 @@ export async function createKeystore(file: string, pass: string, seed: Uint8Arra
   mkdirSync(dirname(resolve(file)), { recursive: true });
   writeFileSync(file, JSON.stringify(body, null, 2), { mode: 0o600 });
   chmodSync(file, 0o600);
-  return { publicKey };
+  return { publicKey, moved };
 }
 
 export async function openKeystore(file: string, pass: string): Promise<{ secretKey: Uint8Array; publicKey: Uint8Array }> {

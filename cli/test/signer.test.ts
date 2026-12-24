@@ -46,7 +46,13 @@ test('keystore: round trip, wrong passphrase, permissions, no overwrite, refuses
     assert.ok(!text.includes(bytesToHex(seed).slice(2)), 'seed must not appear in the file');
     assert.ok(!text.includes(bytesToHex(opened.secretKey).slice(2, 80)), 'secret key must not appear in the file');
     await assert.rejects(openKeystore(file, 'wrong passphrase!!'), /wrong passphrase/);
-    await assert.rejects(createKeystore(file, 'correct horse battery staple'), /already exists/);
+    await assert.rejects(createKeystore(file, 'correct horse battery staple'), /refusing to overwrite/);
+    // --force keeps the old file under another name instead of destroying it
+    const before = readFileSync(file, 'utf8');
+    const replaced = await createKeystore(file, 'another long passphrase', undefined, true);
+    assert.equal(replaced.moved.length, 1);
+    assert.equal(readFileSync(replaced.moved[0], 'utf8'), before);
+    assert.notEqual(readFileSync(file, 'utf8'), before);
     // a sign/verify cycle with the re-opened key
     const msg = new Uint8Array(32).fill(1);
     assert.ok(ml_dsa44.verify(ml_dsa44.sign(msg, opened.secretKey), msg, publicKey));

@@ -9,16 +9,16 @@ import { encodeFunctionData, getAddress, keccak256, type Address, type Hex } fro
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
 import { bytesToHex, hexToBytes } from './util.ts';
 import { BLOB_SIZE, dataContractInitCode, prepareBlob } from './blob.ts';
-import { createKeystore, openKeystore, readPassphrase } from './keystore.ts';
+import { createKeystore, guardExisting, openKeystore, readPassphrase } from './keystore.ts';
 import { ACTION_ROTATE, ACTION_WITHDRAW, rotateParams, vaultDigest, withdrawParams } from './digest.ts';
 import { client, onchainDigest, vaultAbi, vaultState, verifyOnchain } from './chain.ts';
 
 const USAGE = `latch <command> [options]    (experimental, unaudited; ML-DSA-44 FIPS 204 pure mode, empty context)
 
-  keygen        --out FILE [--print-public-key]           new key, encrypted with a passphrase (scrypt + AES-GCM), outside the repo;
+  keygen        --out FILE [--force] [--print-public-key]         new key, encrypted with a passphrase (scrypt + AES-GCM), outside the repo;
                                                           writes FILE.pub.hex and FILE.blob.hex (public data), prints the public key hash
   blob          --pk-file FILE [--out FILE]               prepared 20,545-byte key blob for a public key
-  deploy-key    --blob-file FILE --rpc URL [--print]      deploys the blob as a data contract (cast send --create --account speedrun)
+  deploy-key    --blob-file FILE --rpc URL [--force] [--print]    deploys the blob as a data contract (cast send --create --account speedrun)
   sign-withdraw --keystore FILE --vault ADDR --to ADDR --amount WEI [--token ADDR] (--deadline TS | --ttl SECONDS) --rpc URL
   sign-rotate   --keystore FILE --vault ADDR --new-pointer ADDR --new-pk-file FILE (--deadline TS | --ttl SECONDS) --rpc URL
   submit        --vault ADDR --calldata HEX --rpc URL [--print]   sends through the Foundry keystore account "speedrun" (password asked by cast)
@@ -57,15 +57,18 @@ async function main() {
     options: {
       ...Object.fromEntries(strings.map((k) => [k, { type: 'string' as const }])),
       print: { type: 'boolean' as const },
+      force: { type: 'boolean' as const },
       'print-public-key': { type: 'boolean' as const },
     },
   });
-  const v = values as Record<string, string | undefined> & { print?: boolean; 'print-public-key'?: boolean };
+  const v = values as Record<string, string | undefined> & { print?: boolean; force?: boolean; 'print-public-key'?: boolean };
   switch (cmd) {
     case 'keygen': {
       const out = resolve(need(v.out, 'out'));
+      if (!v.force) guardExisting(out, false); // fail before asking for a passphrase; --force below is the only way past an existing keystore
       const pass = await readPassphrase('New passphrase (min 12 characters): ', true);
-      const { publicKey } = await createKeystore(out, pass);
+      const { publicKey, moved } = await createKeystore(out, pass, undefined, Boolean(v.force));
+      if (moved.length) console.error(`kept the previous key files as: ${moved.join(', ')}`);
       writeFileSync(`${out}.pub.hex`, bytesToHex(publicKey) + '\n');
       const blob = prepareBlob(publicKey);
       writeFileSync(`${out}.blob.hex`, bytesToHex(blob).slice(2) + '\n');
@@ -84,6 +87,9 @@ async function main() {
       const blob = hexToBytes(readFileSync(need(v['blob-file'], 'blob-file'), 'utf8'));
       if (blob.length !== BLOB_SIZE) throw new Error(`blob must be ${BLOB_SIZE} bytes, got ${blob.length}`);
       const rpc = need(v.rpc, 'rpc');
+      // one pointer per key and chain: a record next to the blob file stops a second deployment unless --force
+      const record = `${resolve(v['blob-file']!)}.deployed-${await client(rpc).getChainId()}.json`;
+      if (existsSync(record) && !v.force && !v.print) throw new Error(`this key already has a pointer on this chain (${record}); deploying again wastes gas and orphans the first one. Use --force only if you are sure`);
       const args = ['send', '--rpc-url', rpc, ...senderArgs(), '--json', '--create', bytesToHex(dataContractInitCode(blob))]; // --create must come last
       if (v.print) return console.log(castCmd(args).replace(/--create 0x[0-9a-f]+/, '--create <initcode>'), '\n(codehash of the deployed pointer must be', keccak256(blob) + ')');
       const r = spawnSync('cast', args, { stdio: ['inherit', 'pipe', 'inherit'], encoding: 'utf8' });
@@ -92,7 +98,9 @@ async function main() {
       const pointer = receipt.contractAddress as Address;
       const code = await client(rpc).getCode({ address: pointer });
       if (receipt.status !== '0x1' || !code || keccak256(code) !== keccak256(blob)) throw new Error(`deployed code at ${pointer} does not match the blob; do not use it`);
-      console.log(JSON.stringify({ pointer, transactionHash: receipt.transactionHash, codehash: keccak256(blob), gasUsed: receipt.gasUsed }, null, 2));
+      const info = { pointer, transactionHash: receipt.transactionHash, codehash: keccak256(blob), gasUsed: receipt.gasUsed };
+      writeFileSync(record, JSON.stringify(info, null, 2) + '\n');
+      console.log(JSON.stringify(info, null, 2));
       return;
     }
     case 'sign-withdraw':
