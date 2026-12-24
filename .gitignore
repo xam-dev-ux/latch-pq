@@ -1,0 +1,12 @@
+.env
+.env.*
+*.key
+*.keystore
+*.enc
+secrets/
+out/
+cache/
+broadcast/*/31337/
+node_modules/
+dist/
+.DS_Store
