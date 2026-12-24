@@ -1,13 +1,13 @@
 balance validation: done over the whole run by validate_run.py (this slice shares blocks with neighbours)
 valid
-  gas_used: n=15 mean=1396217.8 median=1395967.0 min=1395443 max=1397799 sd=679.6
-  verify_gas: n=15 mean=1338427.2 median=1338314.0 min=1337656 max=1340004 sd=735.1
-  total_fee_wei: n=15 mean=8519030238558.5 median=8504436074945.0 min=8498366221212 max=8557759966693 sd=22648265588.2
-  l1_data_fee_wei: n=15 mean=10242394716.5 median=10244971970.0 min=10227790281 max=10257858237 sd=7966821.5
+  gas_used: n=15 mean=1396046.8 median=1395796.0 min=1395272 max=1397628 sd=679.6
+  verify_gas: n=15 mean=1338256.2 median=1338143.0 min=1337485 max=1339833 sd=735.1
+  total_fee_wei: n=15 mean=8376336175330.4 median=8374831319717.0 min=8371687342911 max=8385823342911 sd=4077704375.1
+  l1_data_fee_wei: n=15 mean=55375330.4 median=55319717.0 min=55226941 max=56316276 sd=254983.5
   calldata_bytes: n=15 mean=2596.0 median=2596.0 min=2596 max=2596 sd=0.0
 invalid
-  gas_used: n=5 mean=1396371.0 median=1396223.0 min=1395607 max=1397279 sd=543.2
-  verify_gas: n=5 mean=1338509.2 median=1338486.0 min=1337570 max=1339518 sd=616.7
-  total_fee_wei: n=5 mean=8503998117665.4 median=8503093576723.0 min=8499355199728 max=8509521245585 sd=3303834381.4
-  l1_data_fee_wei: n=5 mean=10236381125.4 median=10236381125.0 min=10227790281 max=10244971970 sd=6074644.5
+  gas_used: n=5 mean=1396200.0 median=1396052.0 min=1395436 max=1397108 sd=543.2
+  verify_gas: n=5 mean=1338338.2 median=1338315.0 min=1337399 max=1339347 sd=616.7
+  total_fee_wei: n=5 mean=8377256321002.4 median=8376368292645.0 min=8372672363539 max=8382704316276 sd=3258906897.0
+  l1_data_fee_wei: n=5 mean=56321002.4 median=56316276.0 min=56269013 max=56363539 sd=37810.3
   calldata_bytes: n=5 mean=2596.0 median=2596.0 min=2596 max=2596 sd=0.0

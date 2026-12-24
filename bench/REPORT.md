@@ -1,4 +1,4 @@
-# Benchmark report (draft, in progress)
+# Benchmark report (v0.1)
 
 > Experimental research. All verifiers measured here are unaudited. The reference numbers are from **Base mainnet** (next section); the Base Sepolia runs that preceded them follow.
 > Dollar figures are secondary and dated; gas and ETH are the primary units.
@@ -42,20 +42,20 @@ Gas-price cap: no transaction could pay more than 12,000,000 wei per gas (all pa
 | ML-DSA-44, Fireblocks | NIST FIPS 204 | NIST cat. 2 | 1,226,545 | 1,226,356 | 1,291,739 | 1,291,482 | 2,820 | 36,239 | 6.487e-06 | $0.00995 | 43.0× | 0.39 % | 4,434,501 gas / 2.23e-05 ETH | 9,891,350 gas / 4.96e-05 ETH | `0xcaf031ef…` / `0xae46175b…` |
 | ML-DSA-44, ZKNox ETHDILITHIUM | NIST FIPS 204 | NIST cat. 2 | 8,089,083 | 8,091,765 | 8,154,862 | 8,157,488 | 2,948 | 36,387 | 4.087e-05 | $0.06272 | 270.8× | 0.06 % | 4,837,711 gas / 2.44e-05 ETH | 3,178,493 gas / 1.60e-05 ETH | `0x580968ba…` / `0x0d1ef1e1…` |
 | ML-DSA-44, ZKNox ETHDILITHIUM (Keccak) | EVM-tuned | NIST cat. 2 (not interoperable) | 4,832,841 | 4,831,843 | 4,898,956 | 4,897,931 | 2,948 | 36,780 | 2.452e-05 | $0.03763 | 162.5× | 0.11 % | 4,837,771 gas / 2.44e-05 ETH | 2,483,551 gas / 1.25e-05 ETH | `0x3f23e54d…` / `0x1e97f03f…` |
-| Falcon-512, ZKNox | NIST (SHAKE) | NIST level 1 | 3,688,210 | 3,625,967 | 3,745,942 | 3,683,754 | 2,596 | 31,852 | 1.876e-05 | $0.02878 | 124.3× | 0.12 % | none | 2,355,612 gas / 1.18e-05 ETH | `0x9216ab0a…` / `0x7fab429a…` |
-| ETHFALCON (Keccak) | EVM-tuned | level 1 (not interoperable) | 1,338,241 | 1,338,427 | 1,395,978 | 1,396,218 | 2,596 | 31,817 | 7.003e-06 | $0.01075 | 46.4× | 0.32 % | none | 1,587,216 gas / 7.98e-06 ETH | `0xd0a19336…` / `0xe519f218…` |
-| EPERVIER (recovery) | NIST (SHAKE) | level 1 | 3,762,703 | 3,827,670 | 3,818,448 | 3,883,357 | 2,628 | 31,847 | 1.912e-05 | $0.02933 | 126.7× | 0.12 % | none | 1,825,945 gas / 9.18e-06 ETH | `0x9bc9b76f…` / `0xcaa2b54c…` |
-| ETHEPERVIER (recovery, Keccak) | EVM-tuned | level 1 (not interoperable) | 1,564,588 | 1,566,113 | 1,620,194 | 1,621,726 | 2,628 | 31,812 | 8.124e-06 | $0.01247 | 53.8× | 0.28 % | none | 991,615 gas / 4.99e-06 ETH | `0x6d0e4bcb…` / `0xf7337782…` |
+| Falcon-512, ZKNox | NIST (SHAKE) | NIST level 1 | 3,688,210 | 3,625,795 | 3,745,942 | 3,683,558 | 2,596 | 31,852 | 1.876e-05 | $0.02878 | 124.3× | 0.12 % | none | 2,355,612 gas / 1.18e-05 ETH | `0x9216ab0a…` / `0x7fab429a…` |
+| ETHFALCON (Keccak) | EVM-tuned | level 1 (not interoperable) | 1,338,241 | 1,338,256 | 1,395,978 | 1,396,047 | 2,596 | 31,817 | 7.003e-06 | $0.01075 | 46.4× | 0.32 % | none | 1,587,216 gas / 7.98e-06 ETH | `0xd0a19336…` / `0xe519f218…` |
+| EPERVIER (recovery) | NIST (SHAKE) | level 1 | 3,762,703 | 3,825,967 | 3,818,448 | 3,881,654 | 2,628 | 31,847 | 1.912e-05 | $0.02933 | 126.7× | 0.12 % | none | 1,825,945 gas / 9.18e-06 ETH | `0x9bc9b76f…` / `0xcaa2b54c…` |
+| ETHEPERVIER (recovery, Keccak) | EVM-tuned | level 1 (not interoperable) | 1,564,588 | 1,564,411 | 1,620,194 | 1,620,024 | 2,628 | 31,812 | 8.124e-06 | $0.01247 | 53.8× | 0.28 % | none | 991,615 gas / 4.99e-06 ETH | `0x6d0e4bcb…` / `0xf7337782…` |
 
-¹ ETH/USD = 1534.57 (Coinbase spot, 2026-12-24T19:31Z). Mainnet means are over the 5 valid-signature transactions per scheme (cases 0–4); Sepolia means are over 15. Fee = gasUsed × effectiveGasPrice + L1 data fee from each receipt; mainnet effective gas price was 5.000–5.016M wei (≈ 0.005 gwei), L1 data price ≈ 0.11–0.12 gwei. The Falcon-family deployment gas differs slightly between the networks because the mainnet contracts were built with ETHFALCON's own toolchain (solc 0.8.25 / cancun).
+¹ ETH/USD = 1534.57 (Coinbase spot, 2026-12-24T19:31Z). Mainnet means are over the 5 valid-signature transactions per scheme (cases 0–4); Sepolia means are over 15. Fee = gasUsed × effectiveGasPrice + L1 data fee from each receipt; mainnet effective gas price was 5.000–5.016M wei (≈ 0.005 gwei), L1 data price ≈ 0.11–0.12 gwei. The Falcon-family contracts are built with their upstream toolchain (solc 0.8.25 / cancun) on both networks; the others with solc 0.8.30 / osaka.
 
 
-Per-scheme CSVs with all transaction hashes: `bench/results/mainnet/*_mainnet.csv`; deployment costs: `bench/results/mainnet/deploy_costs_mainnet.csv`. Figures are for the contracts deployed at the addresses listed in the README; ETHFALCON, ETHFALCON-Keccak, EPERVIER and ETHEPERVIER were built with their upstream toolchain (solc 0.8.25 / cancun), the others with solc 0.8.30 / osaka.
+Per-scheme CSVs with all transaction hashes: `bench/results/mainnet/*_mainnet.csv`; deployment costs: `bench/results/mainnet/deploy_costs_mainnet.csv`. Figures are for the contracts deployed at the addresses listed in the README; Falcon-512, ETHFALCON, EPERVIER and ETHEPERVIER were built with their upstream toolchain (solc 0.8.25 / cancun), the others with solc 0.8.30 / osaka.
 
 ### What the mainnet data say
 1. **Cost in dollars, today.** At 5.0M wei (≈ 0.005 gwei) a verification transaction costs $0.010 (Fireblocks ML-DSA-44, the cheapest ML-DSA-44) to $0.063 (ZKNox NIST ML-DSA-44), against $0.0002 for ECDSA; ETHFALCON, ETHEPERVIER and Fireblocks are ≈ 1 cent, the NIST-mode Falcon/EPERVIER ≈ 3 cents. So on Base today a post-quantum signature verified in the EVM costs between about one and six US cents — the hypothesis ("cents") holds at this gas price, 43× to 271× the ECDSA fee. It is proportional to the gas price: at the 12M-wei cap used above the same transactions would cost 2.4× as much.
 2. **Execution dominates; the data fee is ≈ 0.2 % of the total.** Measured from the receipts: data fee / total fee is 0.06–0.39 % for the seven PQ verifiers, 0.14 % over the 54 measurement transactions, 1.5 % for the two classical baselines, and 0.22 % over everything paid (deployments included: 2.06e-6 of 9.349e-4 ETH). The pre-launch estimate from the fee oracle (0.2–0.7 %) is confirmed by real transactions: calldata is not what makes PQ verification expensive on Base today; execution gas is.
-3. **Sepolia gas transfers to mainnet.** Verification gas on mainnet equals Sepolia's case by case: identical (0.000 %) for ECDSA, P-256, Fireblocks and both ZKNox ML-DSA verifiers, and 0.005 / 0.013 / 0.046 / 0.109 % lower for Falcon, ETHFALCON, EPERVIER and ETHEPERVIER, whose mainnet build uses the upstream toolchain while the first Sepolia run used solc 0.8.30 / osaka (the Sepolia Falcon family is being repeated with the upstream build; see `reproduction.md`) (the means above differ for Falcon/EPERVIER only because 5 cases are a different mix of the two gas modes below). The projection and cost conclusions from Sepolia stand; Sepolia fees in ETH do not (testnet gas prices, L1 price differs).
+3. **Sepolia gas transfers to mainnet exactly.** Per-case verification gas on mainnet equals Sepolia's for all nine schemes (0 gas difference in all 54 cases) now that both networks run the same builds. The projection and cost conclusions from Sepolia stand; Sepolia fees in ETH do not (testnet gas prices, different L1 price). Whole-transaction gas differs by a few tens of gas between networks (+24 Falcon, −12 ETHEPERVIER) only because the zero/non-zero byte mix of the verifier address in the calldata differs.
 4. **The two gas modes of the SHAKE (NIST) Falcon and EPERVIER verifiers also appear on mainnet**, in the same places predicted from the hash-to-point block count (`results/mainnet/h2p_blocks_mainnet.txt`): Falcon 8 blocks 3,453,700 (n = 1) vs 9 blocks 3,687,573–3,689,533 (n = 5), gap ≈ 234.5k; EPERVIER 8 blocks 3,713,294–3,715,499 (n = 4) vs 9 blocks 3,951,517–3,954,457 (n = 2), gap ≈ 238.2k; the ranges do not overlap, and Sepolia gaps were ≈ 234.2k and ≈ 237.9k.
 5. **Rejecting an invalid signature costs the same as accepting one** on every verifier measured on mainnet (one invalid case per scheme: Fireblocks 1,226,262 vs 1,226,262–1,227,736 valid; ETHFALCON 1,338,315 vs 1,337,485–1,339,833; the two NIST-mode verifiers fall in the gas mode their hash-to-point predicts). The EPERVIER early revert on a wrong hint was only measured on Sepolia (n = 1 per variant).
 6. **Real cost of the whole mainnet programme: 9.349e-4 ETH ($1.43 at ETH/USD 1534.57)** — 12 deployments 1.840e-4 ETH, 54 measurements 7.510e-4 ETH — against the 1.121e-3 ETH estimated beforehand at the then-current 6.0M wei (the price paid was 5.0M wei; execution gas was within 0.1 % of the estimate).
@@ -142,10 +142,10 @@ sorted by nonce, calldata of every transaction matched to its fixture case, `Ver
 | ML-DSA-44, Fireblocks | NIST FIPS 204 | NIST cat. 2 | 2,420 | 20,545 stored as code | 1,226,356 | 2,820 | 36,242 | 1,291,482 | 9.185e-06 | $0.01452 | 1.6 % | 4,434,501 gas / 2.77e-05 ETH | 9,891,350 gas / 6.01e-05 ETH | `0xff68ad05…` / `0xa6de6b6c…` |
 | ML-DSA-44, ZKNox ETHDILITHIUM | NIST FIPS 204 | NIST cat. 2 | 2,420 | 22,401 stored as code | 8,091,765 | 2,948 | 36,387 | 8,157,488 | 4.910e-05 | $0.07761 | 0.0 % | 4,837,711 gas / 2.91e-05 ETH | 3,178,493 gas / 1.91e-05 ETH | `0x43e041ea…` / `0xa0381a9e…` |
 | ML-DSA-44, ZKNox ETHDILITHIUM (Keccak) | EVM-tuned | NIST cat. 2 (not interoperable) | 2,420 | 22,401 stored as code | 4,831,843 | 2,948 | 36,818 | 4,897,931 | 2.965e-05 | $0.04687 | 0.0 % | 4,837,771 gas / 2.91e-05 ETH | 2,483,551 gas / 1.49e-05 ETH | `0xc6bc3dd7…` / `0x1ad0abfe…` |
-| Falcon-512, ZKNox | NIST (SHAKE) | NIST level 1 | 1,064 | 1,024 in calldata | 3,625,967 | 2,596 | 31,911 | 3,683,754 | 2.245e-05 | $0.03549 | 0.0 % | none | 2,366,071 gas / 1.42e-05 ETH | `0x158b30d6…` / `0xb6c6af8c…` |
-| ETHFALCON (Keccak) | EVM-tuned | level 1 (not interoperable) | 1,064 | 1,024 in calldata | 1,338,427 | 2,596 | 31,914 | 1,396,218 | 8.519e-06 | $0.01347 | 0.1 % | none | 1,597,673 gas / 9.61e-06 ETH | `0xacfb7e94…` / `0x2af32029…` |
-| EPERVIER (recovery) | NIST (SHAKE) | level 1 | 2,120 | none (recovers address) | 3,827,670 | 2,628 | 31,888 | 3,883,357 | 2.363e-05 | $0.03736 | 0.0 % | none | 1,830,697 gas / 1.10e-05 ETH | `0xb5773d2b…` / `0xf3ff9870…` |
-| ETHEPERVIER (recovery, Keccak) | EVM-tuned | level 1 (not interoperable) | 2,120 | none (recovers address) | 1,566,113 | 2,628 | 31,879 | 1,621,726 | 9.741e-06 | $0.01540 | 0.1 % | none | 996,374 gas / 5.99e-06 ETH | `0xb56fbf65…` / `0x01b783a8…` |
+| Falcon-512, ZKNox | NIST (SHAKE) | NIST level 1 | 1,064 | 1,024 in calldata | 3,625,795 | 2,596 | 31,911 | 3,683,558 | 2.210e-05 | $0.03494 | 0.0 % | none | 2,355,612 gas / 1.41e-05 ETH | `0xb3e20fe0…` / `0x94364887…` |
+| ETHFALCON (Keccak) | EVM-tuned | level 1 (not interoperable) | 1,064 | 1,024 in calldata | 1,338,256 | 2,596 | 31,914 | 1,396,047 | 8.376e-06 | $0.01324 | 0.0 % | none | 1,587,216 gas / 9.52e-06 ETH | `0xe7ddda44…` / `0xa9bb3525…` |
+| EPERVIER (recovery) | NIST (SHAKE) | level 1 | 2,120 | none (recovers address) | 3,825,967 | 2,628 | 31,861 | 3,881,654 | 2.329e-05 | $0.03682 | 0.0 % | none | 1,825,945 gas / 1.10e-05 ETH | `0x3aa105be…` / `0x841125b0…` |
+| ETHEPERVIER (recovery, Keccak) | EVM-tuned | level 1 (not interoperable) | 2,120 | none (recovers address) | 1,564,411 | 2,628 | 31,875 | 1,620,024 | 9.720e-06 | $0.01537 | 0.0 % | none | 991,615 gas / 5.95e-06 ETH | `0x722706a4…` / `0xe31fa5e8…` |
 
 ¹ ETH/USD = 1580.74 (Coinbase spot, 2026-12-24T16:09Z). Means over the 15 valid-signature transactions per scheme (Base Sepolia, testnet gas prices ≈ 0.006–0.007 gwei). All tx hashes in `bench/results/*.csv`.
 ² The L1 data fee is `l1GasUsed × L1 price`; the L1 price of Sepolia fell ~12× between the Fireblocks/baseline runs (≈0.97 gwei, 16:07–16:15Z) and the ZKNox runs (≈0.079 gwei, 18:05Z), so the *data share* and the *total fee* are **not comparable across runs made at different times**. `L1 data gas (units)` is stable per byte count and is the comparable data-cost measure; execution gas and `verify gas` are unaffected.
@@ -158,22 +158,22 @@ verifiers need the key *expanded* (≈20–22 KB) and store it as contract code.
 ### Findings from these runs (Sepolia, testnet gas prices)
 
 1. **Cost of rejecting an invalid signature.** For Fireblocks, ZKNox Dilithium (both variants), Falcon and ETHFALCON, an invalid signature costs the same as a valid one (differences within ≈ 1 %, which is the spread between valid signatures too).
-   **Exception: EPERVIER with a wrong recovery hint reverts early**: 3,388,706 vs ≈ 3.72M gas (−9 %) on NIST and 1,024,311 vs ≈ 1.566M (−35 %) on the Keccak variant. This is one tampered case of each
+   **Exception: EPERVIER with a wrong recovery hint reverts early**: 3,388,534 vs ≈ 3.72M gas (−9 %) on NIST and 1,024,140 vs ≈ 1.564M (−35 %) on the Keccak variant. This is one tampered case of each
    kind (n = 1), so the size of the saving is indicative.
 2. **The SHAKE (NIST) Falcon and EPERVIER verifiers have two gas modes**, ≈ 3.45M and ≈ 3.69M for Falcon-512 and ≈ 3.71M and ≈ 3.95M for EPERVIER (a gap of ≈ 235–240k), for valid and invalid inputs alike
    (so it depends on the input, not on validity). The Keccak variants do not (standard deviation 735 and 467 gas) and neither do the Dilithium variants. The gap is the size of one extra Keccak-f permutation,
    The cause was tested by prediction, not by tracing the contract: `bench/scripts/h2p_blocks.py` recomputes, for each input, how many 136-byte SHAKE256 blocks the hash-to-point step needs to obtain 512 samples below 61445 (rejection sampling).
-   Cases needing 8 blocks cost 3,452,647–3,455,587 gas (Falcon, n = 7) and 3,714,997–3,717,692 (EPERVIER, n = 10); cases needing 9 blocks cost 3,687,745–3,689,705 (n = 13) and 3,953,220–3,956,160 (n = 9). The two groups do not overlap in any of the 39 cases,
+   Cases needing 8 blocks cost 3,452,475–3,455,415 gas (Falcon, n = 7) and 3,713,294–3,715,989 (EPERVIER, n = 10); cases needing 9 blocks cost 3,687,573–3,689,533 (n = 13) and 3,951,517–3,954,457 (n = 9). The two groups do not overlap in any of the 39 cases,
    and the gap (≈ 234k and ≈ 238k gas) is the cost of one extra squeezed block (one more Keccak-f permutation plus sampling). The split is fully explained by the block count (`bench/results/h2p_blocks.txt`); I did not count permutations inside an execution trace.
 3. **Execution dominates the fee on Base.** At the testnet prices seen, execution is > 98 % of the fee for every verifier above 1M gas. The data share depends on the L1 price at the time of the run
-   (Sepolia's L1 price fell ~12× between the first and the ZKNox runs), so use `L1 data gas (units)` to compare data cost across runs; mainnet L1 data fees from the oracle are much smaller than execution (see `mainnet_estimate_*.txt`).
+   (Sepolia's L1 price fell ~12× between the first and the ZKNox runs), so use `L1 data gas (units)` to compare data cost across runs; mainnet L1 data fees from the oracle are much smaller than execution (see the mainnet section).
 4. **Calldata is not the discriminating factor between these schemes today**: all nine schemes' transactions carry 0.3–2.9 KB. Setup cost is: the per-key expanded-key deposit costs 4.4–4.8M gas for both ML-DSA verifiers; the Falcon/EPERVIER verifiers need no per-key setup but take the 1 KB key in calldata.
 
 ### Two disclosures
 
 - **forge's records and console mislabel contracts.** In the Falcon deployment, forge printed (and saved in its broadcast file) names and gas figures paired with the wrong addresses. The deployed contracts are correct: runtime code at all six verifier addresses is byte-identical
   to the freshly compiled artifact, the two key pointers hold exactly `0x00 ‖ expanded key`, and `eth_call`s with valid vectors accept in the right verifier and reject in the cross-variant one. Setup costs are therefore taken from the receipt's own `contractAddress` (`bench/scripts/setup_costs.py`), not from forge's labels.
-- **ETHFALCON was compiled with solc 0.8.30 / osaka instead of its own 0.8.25 / cancun** (see `reproduction.md`; effect on gas ≤ 0.1 %).
+- **Toolchain of the Falcon family.** The first Sepolia run built the four Falcon-family verifiers with solc 0.8.30 / osaka instead of their upstream 0.8.25 / cancun (effect on gas ≤ 0.11 %). They were redeployed on Sepolia with the upstream toolchain, remeasured (80 transactions, whole-range balance check 0 wei), and the tables below use the new run; the earlier run is archived in `bench/results/archive_osaka_build/` and described in `reproduction.md`. Since then Sepolia and mainnet share the build, and per-case verification gas is identical on both networks (0 gas difference in all 24 mainnet cases of the four variants).
 
 ### Setup costs measured on Sepolia (`bench/results/setup_costs_sepolia.csv`)
 
@@ -184,10 +184,10 @@ verifiers need the key *expanded* (≈20–22 KB) and store it as contract code.
 | Fireblocks key (20,545 B as code, per key) | 4,434,501 | 2.77e-5 |
 | ZKNox Dilithium NIST verifier / `setKey` (per key) | 3,178,493 / 4,837,711 | 1.91e-5 / 2.91e-5 |
 | ZKNox Dilithium Keccak verifier / `setKey` (per key) | 2,483,551 / 4,837,771 | 1.49e-5 / 2.91e-5 |
-| ZKNox Falcon-512 / ETHFALCON verifier | 2,366,071 / 1,597,673 | 1.42e-5 / 9.61e-6 |
-| ZKNox EPERVIER / ETHEPERVIER verifier | 1,830,697 / 996,374 | 1.10e-5 / 5.99e-6 |
+| ZKNox Falcon-512 / ETHFALCON verifier | 2,355,612 / 1,587,216 | 1.41e-5 / 9.52e-6 |
+| ZKNox EPERVIER / ETHEPERVIER verifier | 1,825,945 / 991,615 | 1.10e-5 / 5.95e-6 |
 
-Total of the 12 setup transactions: 2.22e-4 ETH.
+Total of the 12 setup transactions: 2.22e-4 ETH (the Falcon-family rows are from the upstream-toolchain redeployment).
 
 ### Measured verification cost (chart)
 
@@ -209,7 +209,7 @@ Since commit [`bdec619add`](https://github.com/ethereum/EIPs/commit/bdec619add11
 | EIP-8355 | ML-DSA-44 at 0x12: 6500 + 6·⌈msg/32⌉ = 6,506 for our short messages; input `pubkey(1,312) ‖ sig ‖ message`, standard compressed key | ML-DSA-44 NIST | Fireblocks 175,670 / ZKNox 177,100 | calldata floor (standard formula gives 92,420 / 93,017) | 1,291,482 / 8,157,488 |
 | EIP-8051 (superseded revision) | ML-DSA-44 and ML-DSA-ETH at 4,500 gas, 20,512 B expanded key in calldata | ML-DSA-44 NIST / Keccak | 943,670 (Fireblocks), 945,100 (ZKNox NIST), 945,850 (ZKNox Keccak) | calldata floor (standard formula ≈ 398k) | 1,291,482 / 8,157,488 / 4,897,931 |
 | EIP-8051 (current revision) | ML-DSA-65 / 87, 17,000 / 27,000 gas | not ML-DSA-44 | – | – | – |
-| EIP-8052 | Falcon-512: hash-to-point (SHAKE256) 1,000 + core 2,000 = 3,000, two calls; Keccak-PRNG hash-to-point alternative unspecified in detail | Falcon-512 (SHAKE) | 105,430 | calldata floor (standard formula gives 61,019) | 3,683,754 |
+| EIP-8052 | Falcon-512: hash-to-point (SHAKE256) 1,000 + core 2,000 = 3,000, two calls; Keccak-PRNG hash-to-point alternative unspecified in detail | Falcon-512 (SHAKE) | 105,430 | calldata floor (standard formula gives 60,995) | 3,683,558 |
 
 ![projection](results/chart_projection_tx_gas.svg)
 
@@ -221,5 +221,11 @@ Reading it correctly:
 - No projection for EPERVIER/ETHEPERVIER or ETHFALCON (no proposal prices them; EIP-8052 leaves the Keccak-PRNG counter details unspecified).
 - These are proposals' prices, not benchmarked client implementations.
 
-### Not yet in this report
-The `mldsa-verity` rows, mainnet measurements.
+## Scope and limitations of this report
+
+- Measured on 2026-12-24 at one gas price (≈ 0.005 gwei on mainnet) and one ETH price; all USD figures carry their date and source and scale with both. L1 data prices vary over time (Sepolia's moved 12× within two hours), so use gas and `L1 data gas (units)` to compare across runs.
+- Mainnet: 5 valid + 1 invalid signature per scheme, one key per scheme, public throwaway test keys. Sepolia: 20 per scheme. Statistics over so few mainnet cases are descriptive; the Sepolia runs carry the distributions.
+- The EPERVIER early revert on a wrong hint is measured once per variant on Sepolia only. Invalid-signature costs on mainnet are n = 1 per scheme.
+- The hash-to-point explanation of the two Falcon/EPERVIER gas modes is by off-chain prediction of the SHAKE block count, not by an on-chain trace.
+- Projections apply the prices written in Draft EIPs to measured transactions; no client has benchmarked those prices. The superseded EIP-8051 revision is shown for comparison only.
+- Not measured: `mldsa-verity` (pinned, not integrated), ML-DSA-65/87, any account abstraction or wallet flow. The vault is not part of this report.

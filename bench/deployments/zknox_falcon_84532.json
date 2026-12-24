@@ -1,6 +1,6 @@
 {
-  "epervier_nist_verifier": "0xE8cE58Bc84689127352c8B303039e59EDD356d69",
-  "ethepervier_verifier": "0xE4bb09708916a10d1de44B749c991AD07bFD9195",
-  "ethfalcon_verifier": "0x47842B4549169af1964776D459225E32654A8971",
-  "falcon_nist_verifier": "0x7d8D98B0c84f217Cd74b63f4080c5bdD9F61a7C6"
+  "epervier_nist_verifier": "0x186E2BD564B23b72D3C4F6E8361C4972BCD7Fe62",
+  "ethepervier_verifier": "0x1E86C155eC460268caFCF08E84f0ad815F4B0690",
+  "ethfalcon_verifier": "0xF7C90d6c424580969e39417747A8e5C287507e32",
+  "falcon_nist_verifier": "0x6feB9900A3e62c008aa3cD98d0C1f5bdb7816fa3"
 }

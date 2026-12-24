@@ -7,7 +7,7 @@ ML-DSA-44 Fireblocks via EIP-8355: measured tx 1,291,482 gas -> projected 175,67
 ML-DSA-44 ZKNox via EIP-8355: measured tx 8,157,488 gas -> projected 177,100 gas [EIP-7623 FLOOR BINDS; standard 93,017, floor 177,100] (verify 8,091,765 -> 6,506 + 1x116 call overhead + 20,672 gas for 1292 extra calldata bytes), x46.1 lower
     mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 4.087e-05 ETH (0.06 % data) -> projected 9.263e-07 ETH (execution 8.871e-07 + data 3.921e-08; data share 4.2 %), x44.1 lower; USD at 1534.57: 0.06272 -> 0.00142
     note: same price; needs the 1312 B public key in calldata
-Falcon-512 ZKNox via EIP-8052: measured tx 3,683,754 gas -> projected 105,430 gas [EIP-7623 FLOOR BINDS; standard 61,019, floor 105,430] (verify 3,625,967 -> 3,000 + 2x116 call overhead + 0 gas for 0 extra calldata bytes), x34.9 lower
+Falcon-512 ZKNox via EIP-8052: measured tx 3,683,558 gas -> projected 105,430 gas [EIP-7623 FLOOR BINDS; standard 60,995, floor 105,430] (verify 3,625,795 -> 3,000 + 2x116 call overhead + 0 gas for 0 extra calldata bytes), x34.9 lower
     mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 1.876e-05 ETH (0.12 % data) -> projected 5.499e-07 ETH (execution 5.273e-07 + data 2.257e-08; data share 4.1 %), x34.1 lower; USD at 1534.57: 0.02878 -> 0.00084
     note: lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B
 ML-DSA-44 Fireblocks via EIP-8051 (superseded rev.): measured tx 1,291,482 gas -> projected 943,670 gas [EIP-7623 FLOOR BINDS; standard 397,614, floor 943,670] (verify 1,226,356 -> 4,500 + 1x116 call overhead + 327,872 gas for 20492 extra calldata bytes), x1.4 lower

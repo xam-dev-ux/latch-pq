@@ -102,3 +102,17 @@ Falcon and EPERVIER vectors are generated with ETHFALCON's own Python reference 
 Pinned at `62886bc9dfc7dea9e0ae3a87039dd2f006a1f291` as `lib/ETHDILITHIUM-verity`. Not yet integrated or reproduced: it is a multi-contract system
 (fused kernels, a shared SHAKE helper, a proxy; ~10.3M gas to deploy; 23.8 KB expanded key in calldata) with its own signing/key pipeline. The 465,544 gas (direct) /
 805,695 (whole transaction) figures remain **unreproduced claims** until it is built and measured here.
+
+## Archived measurement: Falcon family built with solc 0.8.30 / osaka (Base Sepolia, superseded)
+
+The first Sepolia run of the four Falcon-family verifiers used the repo-wide toolchain (solc 0.8.30 / osaka) instead of the upstream one (0.8.25 / cancun). It is kept for the record in `bench/results/archive_osaka_build/` (CSVs and statistics), `bench/broadcasts/deploy_zknox_falcon_sepolia_osaka_build.json` and `bench/deployments/archive_zknox_falcon_84532_osaka_build.json`; those contracts remain deployed on Base Sepolia and verified on Basescan:
+
+| variant | address (osaka build) | mean verify gas, 15 valid | tx gas | verify gas of the **upstream build** (current tables) | difference |
+|---|---|---:|---:|---:|---:|
+| Falcon-512 | `0x7d8D98B0c84f217Cd74b63f4080c5bdD9F61a7C6` | 3,625,967 | 3,683,754 | 3,625,795 | −0.005 % |
+| ETHFALCON | `0x47842B4549169af1964776D459225E32654A8971` | 1,338,427 | 1,396,218 | 1,338,256 | −0.013 % |
+| EPERVIER | `0xE8cE58Bc84689127352c8B303039e59EDD356d69` | 3,827,670 | 3,883,357 | 3,825,967 | −0.044 % |
+| ETHEPERVIER | `0xE4bb09708916a10d1de44B749c991AD07bFD9195` | 1,566,113 | 1,621,726 | 1,564,411 | −0.109 % |
+
+The upstream-toolchain deployment (current tables) is at `0x6feB9900A3e62c008aa3cD98d0C1f5bdb7816fa3` (Falcon-512), `0xF7C90d6c424580969e39417747A8e5C287507e32` (ETHFALCON), `0x186E2BD564B23b72D3C4F6E8361C4972BCD7Fe62` (EPERVIER) and `0x1E86C155eC460268caFCF08E84f0ad815F4B0690` (ETHEPERVIER). Its runtime bytecode equals what ETHFALCON's own `forge build` produces (compared without the metadata hash), and the same build is the one on Base mainnet.
+The effect of the toolchain is a constant offset per variant (≈ 170 gas for Falcon-512 and ETHFALCON, ≈ 1,700 for EPERVIER and ETHEPERVIER), never more than 0.11 %, as the local check above had already shown. The note in the section above that "the deployed bytecode is nevertheless not byte-identical to ETHFALCON's own build" applies to the archived run only.

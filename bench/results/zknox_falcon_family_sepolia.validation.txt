@@ -1,0 +1,2 @@
+84 txs, blocks 76104512..76105185, sender nonce delta 84
+sum receipt fees + value = 1302316004769147 wei; balance(76104511) - balance(76105185) = 1302316004769147 wei; diff = 0 wei

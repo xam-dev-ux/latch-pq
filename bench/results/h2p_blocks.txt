@@ -1,8 +1,8 @@
 sepolia zknox_falcon_nist (20 cases; the wrong-hint case reverts early and is excluded)
-  blocks=8: n=7  gas 3,452,647 .. 3,455,587
-  blocks=9: n=13  gas 3,687,745 .. 3,689,705
+  blocks=8: n=7  gas 3,452,475 .. 3,455,415
+  blocks=9: n=13  gas 3,687,573 .. 3,689,533
   ranges overlap: False;  mean gap 234,171 gas per extra 136-byte block
 sepolia zknox_epervier_nist (19 cases; the wrong-hint case reverts early and is excluded)
-  blocks=8: n=10  gas 3,714,997 .. 3,717,692
-  blocks=9: n=9  gas 3,953,220 .. 3,956,160
+  blocks=8: n=10  gas 3,713,294 .. 3,715,989
+  blocks=9: n=9  gas 3,951,517 .. 3,954,457
   ranges overlap: False;  mean gap 237,856 gas per extra 136-byte block

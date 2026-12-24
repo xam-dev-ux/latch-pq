@@ -1,0 +1,13 @@
+balance validation: done over the whole run by validate_run.py (this slice shares blocks with neighbours)
+valid
+  gas_used: n=15 mean=3683754.3 median=3745895.0 min=3510408 max=3747166 sd=103743.6
+  verify_gas: n=15 mean=3625966.9 median=3687990.0 min=3452647 max=3689705 sd=103742.2
+  total_fee_wei: n=15 mean=22453088231531.0 median=22809302503073.0 min=21376060490951 max=22928048359288 sd=613627674902.7
+  l1_data_fee_wei: n=15 mean=10241535632.1 median=10240676548.0 min=10223494858 max=10266449081 sd=9820153.3
+  calldata_bytes: n=15 mean=2596.0 median=2596.0 min=2596 max=2596 sd=0.0
+invalid
+  gas_used: n=5 mean=3605998.4 median=3513444.0 min=3511645 max=3746431 sd=114291.9
+  verify_gas: n=5 mean=3548254.2 median=3455587.0 min=3453872 max=3688970 sd=114395.9
+  total_fee_wei: n=5 mean=22068240210215.2 median=21502083027868.0 min=21491074195475 max=22927275791900 sd=699127607874.6
+  l1_data_fee_wei: n=5 mean=10239817463.2 median=10240676548.0 min=10236381125 max=10244971970 sd=3214399.9
+  calldata_bytes: n=5 mean=2596.0 median=2596.0 min=2596 max=2596 sd=0.0
