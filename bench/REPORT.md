@@ -95,7 +95,7 @@ Address: `0x0000000000000000000000000000000000000100` on Base Sepolia (and answe
 
 ## ZKNox verifiers on Base Sepolia (120 transactions)
 
-One broadcast of 120 transactions (six fixtures × 15 valid + 5 tampered), blocks 76068374–76068468, sender nonces 321+ (nonce delta 120). Same method as above:
+One broadcast of 120 transactions (six fixtures × 15 valid + 5 tampered), blocks 76068374–76068468, sender nonces 329–448 (nonce delta 120). Same method as above:
 sorted by nonce, calldata of every transaction matched to its fixture case, `Verified.ok` equal to the expectation in all 120 (no mismatches), fee from the receipt with `l1Fee`.
 **Whole-run balance validation: Σ fees = balance(76068373) − balance(76068468), difference 0 wei.** Per-tandem statistics in `bench/results/zknox_*_sepolia.stats.txt`.
 (Slices share blocks, so the balance check is done once over the whole run by `bench/scripts/validate_run.py`.)
@@ -124,7 +124,7 @@ verifiers need the key *expanded* (≈20–22 KB) and store it as contract code.
 
 ### Findings from these runs (Sepolia, testnet gas prices)
 
-1. **Cost of rejecting an invalid signature.** For Fireblocks, ZKNox Dilithium (both variants), Falcon and ETHFALCON, an invalid signature costs the same as a valid one (differences within the noise of ≤ 0.8 %).
+1. **Cost of rejecting an invalid signature.** For Fireblocks, ZKNox Dilithium (both variants), Falcon and ETHFALCON, an invalid signature costs the same as a valid one (differences within ≈ 1 %, which is the spread between valid signatures too).
    **Exception: EPERVIER with a wrong recovery hint reverts early**: 3,388,706 vs ≈ 3.72M gas (−9 %) on NIST and 1,024,311 vs ≈ 1.566M (−35 %) on the Keccak variant. This is one tampered case of each
    kind (n = 1), so the size of the saving is indicative.
 2. **The SHAKE (NIST) Falcon and EPERVIER verifiers have two gas modes**, ≈ 3.45M and ≈ 3.69M for Falcon-512 and ≈ 3.71M and ≈ 3.95M for EPERVIER (a gap of ≈ 235–240k), for valid and invalid inputs alike
