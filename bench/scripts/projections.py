@@ -68,18 +68,32 @@ proj('zknox_falcon_nist', 'EIP-8052', 3000, 2,
 proj('fireblocks_mldsa44', 'EIP-8051 (superseded rev.)', 4500, 1, 'VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (Fireblocks prepared blob is 20,545 B, a different layout)', 20512 - 20)
 proj('zknox_dilithium_nist', 'EIP-8051 (superseded rev.)', 4500, 1, 'VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (ZKNox key is 22,400 B)', 20512 - 20)
 proj('zknox_dilithium_eth', 'EIP-8051 (superseded rev.)', 4500, 1, 'VERIFY_MLDSA_ETH 0x13 (Keccak variant), 4500 gas; 20,512 B expanded key in calldata', 20512 - 20)
+# --- mainnet fee projection: execution at the mainnet price paid, data fee from the mainnet L1 price per data-gas unit (extra key bytes at 16 units) ---
+MN = {'ML-DSA-44 Fireblocks': 'fireblocks_mldsa44', 'ML-DSA-44 ZKNox': 'zknox_dilithium_nist', 'ML-DSA-44 ZKNox (Keccak)': 'zknox_dilithium_eth', 'Falcon-512 ZKNox': 'zknox_falcon_nist'}
+def mainnet_fee(r):
+    mr = [x for x in csv.DictReader(open(f'{R}/mainnet/{MN[r["scheme"]]}_mainnet.csv')) if x['expected_ok'] == 'True']
+    gp = st.mean(float(x['effective_gas_price_wei']) for x in mr)
+    unit = st.mean(float(x['l1_data_fee_wei']) / float(x['l1_gas_used']) for x in mr)
+    units = st.mean(float(x['l1_gas_used']) for x in mr)
+    meas = st.mean(float(x['total_fee_wei']) for x in mr); mdata = st.mean(float(x['l1_data_fee_wei']) for x in mr)
+    pex = r['projected_tx_gas'] * gp; pdat = (units + 16 * r['extra_calldata_bytes']) * unit
+    return dict(mainnet_measured_fee_eth=meas / 1e18, mainnet_measured_data_share=mdata / meas, projected_exec_fee_eth=pex / 1e18,
+                projected_data_fee_eth=pdat / 1e18, projected_fee_eth=(pex + pdat) / 1e18, projected_data_share=pdat / (pex + pdat), fee_ratio=meas / (pex + pdat))
+for r in rows:
+    r.update(mainnet_fee(r) if r['scheme'] in MN else {})
+rows = [r for r in rows if 'mainnet_measured_fee_eth' in r]
 os.makedirs(R, exist_ok=True)
 with open(f'{R}/projections.csv', 'w', newline='') as f:
     w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
 
 def usd(gas, gp): return gas * gp / 1e18 * ETHUSD
 lines = ['PROJECTIONS (not measurements). Source rows: measured means over 15 valid txs on Base Sepolia.',
-         f'ETH/USD {ETHUSD} (Coinbase spot 2026-12-24T16:09Z); execution fee only = gas x gas price, data fee excluded.', '']
+         f'ETH/USD {ETHUSD} (Coinbase spot, 2026-12-24T19:31Z). Fee rows: execution at the mainnet price paid + L1 data fee at the mainnet price per data unit.', '']
 for r in rows:
     lines.append(f"{r['scheme']} via {r['eip']}: measured tx {r['measured_tx_gas']:,.0f} gas -> projected {r['projected_tx_gas']:,.0f} gas [{'EIP-7623 FLOOR BINDS' if r['floor_binds'] else 'floor not binding'}; standard {r['standard_projected_gas']:,.0f}, floor {r['calldata_floor_gas']:,.0f}] "
                  f"(verify {r['measured_verify_gas']:,.0f} -> {r['proposed_verify_gas']:,} + {r['calls']}x{CALL} call overhead + {16*r['extra_calldata_bytes']:,} gas for {r['extra_calldata_bytes']} extra calldata bytes), x{r['ratio']:.1f} lower")
-    for gp in MAINNET_GP:
-        lines.append(f"    exec fee at {gp/1e6:.1f}M wei: measured {usd(r['measured_tx_gas'], gp):.5f} USD -> projected {usd(r['projected_tx_gas'], gp):.5f} USD")
+    lines.append(f"    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured {r['mainnet_measured_fee_eth']:.3e} ETH ({100*r['mainnet_measured_data_share']:.2f} % data) -> projected {r['projected_fee_eth']:.3e} ETH "
+                 f"(execution {r['projected_exec_fee_eth']:.3e} + data {r['projected_data_fee_eth']:.3e}; data share {100*r['projected_data_share']:.1f} %), x{r['fee_ratio']:.1f} lower; USD at {ETHUSD}: {r['mainnet_measured_fee_eth']*ETHUSD:.5f} -> {r['projected_fee_eth']*ETHUSD:.5f}")
     lines.append(f"    note: {r['note']}")
 lines += ['', 'EIP-8051 current revision (since 2026-12-10, commit bdec619add): ML-DSA-65/87 only (17,000 / 27,000 gas); ML-DSA-44 is out of scope, so no row for it.',
           'EIP-8051 rows above use the superseded revision (commit 1ccf659daf and earlier), which priced ML-DSA-44 and ML-DSA-ETH at 4,500 gas.',

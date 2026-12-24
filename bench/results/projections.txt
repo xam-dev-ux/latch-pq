@@ -1,29 +1,23 @@
 PROJECTIONS (not measurements). Source rows: measured means over 15 valid txs on Base Sepolia.
-ETH/USD 1580.74 (Coinbase spot 2026-12-24T16:09Z); execution fee only = gas x gas price, data fee excluded.
+ETH/USD 1534.57 (Coinbase spot, 2026-12-24T19:31Z). Fee rows: execution at the mainnet price paid + L1 data fee at the mainnet price per data unit.
 
 ML-DSA-44 Fireblocks via EIP-8355: measured tx 1,291,482 gas -> projected 175,670 gas [EIP-7623 FLOOR BINDS; standard 92,420, floor 175,670] (verify 1,226,356 -> 6,506 + 1x116 call overhead + 20,672 gas for 1292 extra calldata bytes), x7.4 lower
-    exec fee at 6.0M wei: measured 0.01225 USD -> projected 0.00167 USD
-    exec fee at 19.8M wei: measured 0.04042 USD -> projected 0.00550 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 6.487e-06 ETH (0.39 % data) -> projected 9.181e-07 ETH (execution 8.787e-07 + data 3.941e-08; data share 4.3 %), x7.1 lower; USD at 1534.57: 0.00995 -> 0.00141
     note: ML-DSA-44 at 0x12, 6500 + 6*ceil(msg/32); needs the 1312 B public key in calldata (measured tx carries a 20 B address)
 ML-DSA-44 ZKNox via EIP-8355: measured tx 8,157,488 gas -> projected 177,100 gas [EIP-7623 FLOOR BINDS; standard 93,017, floor 177,100] (verify 8,091,765 -> 6,506 + 1x116 call overhead + 20,672 gas for 1292 extra calldata bytes), x46.1 lower
-    exec fee at 6.0M wei: measured 0.07737 USD -> projected 0.00168 USD
-    exec fee at 19.8M wei: measured 0.25532 USD -> projected 0.00554 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 4.087e-05 ETH (0.06 % data) -> projected 9.263e-07 ETH (execution 8.871e-07 + data 3.921e-08; data share 4.2 %), x44.1 lower; USD at 1534.57: 0.06272 -> 0.00142
     note: same price; needs the 1312 B public key in calldata
 Falcon-512 ZKNox via EIP-8052: measured tx 3,683,754 gas -> projected 105,430 gas [EIP-7623 FLOOR BINDS; standard 61,019, floor 105,430] (verify 3,625,967 -> 3,000 + 2x116 call overhead + 0 gas for 0 extra calldata bytes), x34.9 lower
-    exec fee at 6.0M wei: measured 0.03494 USD -> projected 0.00100 USD
-    exec fee at 19.8M wei: measured 0.11530 USD -> projected 0.00330 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 1.876e-05 ETH (0.12 % data) -> projected 5.499e-07 ETH (execution 5.273e-07 + data 2.257e-08; data share 4.1 %), x34.1 lower; USD at 1534.57: 0.02878 -> 0.00084
     note: lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B
 ML-DSA-44 Fireblocks via EIP-8051 (superseded rev.): measured tx 1,291,482 gas -> projected 943,670 gas [EIP-7623 FLOOR BINDS; standard 397,614, floor 943,670] (verify 1,226,356 -> 4,500 + 1x116 call overhead + 327,872 gas for 20492 extra calldata bytes), x1.4 lower
-    exec fee at 6.0M wei: measured 0.01225 USD -> projected 0.00895 USD
-    exec fee at 19.8M wei: measured 0.04042 USD -> projected 0.02954 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 6.487e-06 ETH (0.39 % data) -> projected 4.973e-06 ETH (execution 4.720e-06 + data 2.522e-07; data share 5.1 %), x1.3 lower; USD at 1534.57: 0.00995 -> 0.00763
     note: VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (Fireblocks prepared blob is 20,545 B, a different layout)
 ML-DSA-44 ZKNox via EIP-8051 (superseded rev.): measured tx 8,157,488 gas -> projected 945,100 gas [EIP-7623 FLOOR BINDS; standard 398,211, floor 945,100] (verify 8,091,765 -> 4,500 + 1x116 call overhead + 327,872 gas for 20492 extra calldata bytes), x8.6 lower
-    exec fee at 6.0M wei: measured 0.07737 USD -> projected 0.00896 USD
-    exec fee at 19.8M wei: measured 0.25532 USD -> projected 0.02958 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 4.087e-05 ETH (0.06 % data) -> projected 4.984e-06 ETH (execution 4.734e-06 + data 2.503e-07; data share 5.0 %), x8.2 lower; USD at 1534.57: 0.06272 -> 0.00765
     note: VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (ZKNox key is 22,400 B)
 ML-DSA-44 ZKNox (Keccak) via EIP-8051 (superseded rev.): measured tx 4,897,931 gas -> projected 945,850 gas [EIP-7623 FLOOR BINDS; standard 398,577, floor 945,850] (verify 4,831,843 -> 4,500 + 1x116 call overhead + 327,872 gas for 20492 extra calldata bytes), x5.2 lower
-    exec fee at 6.0M wei: measured 0.04645 USD -> projected 0.00897 USD
-    exec fee at 19.8M wei: measured 0.15330 USD -> projected 0.02960 USD
+    mainnet fee (price paid, L1 price per data unit from the mainnet txs): measured 2.452e-05 ETH (0.11 % data) -> projected 4.986e-06 ETH (execution 4.729e-06 + data 2.570e-07; data share 5.2 %), x4.9 lower; USD at 1534.57: 0.03763 -> 0.00765
     note: VERIFY_MLDSA_ETH 0x13 (Keccak variant), 4500 gas; 20,512 B expanded key in calldata
 
 EIP-8051 current revision (since 2026-12-10, commit bdec619add): ML-DSA-65/87 only (17,000 / 27,000 gas); ML-DSA-44 is out of scope, so no row for it.
