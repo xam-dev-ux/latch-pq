@@ -8,19 +8,49 @@ import {BenchHarness} from "../src/BenchHarness.sol";
 /// @dev Fixture cases carry `target`, `payload` and `expectedWord`. Env: HARNESS, FIXTURE (path under
 ///      bench/fixtures), optional OVERRIDE_<n> not supported. Run with `--account speedrun`. UNAUDITED research code.
 contract RunCases is Script {
-    function run() external {
+    function run() external virtual {
         BenchHarness harness = BenchHarness(vm.envAddress("HARNESS"));
-        string memory json = vm.readFile(vm.envString("FIXTURE"));
-        bytes32 scheme = keccak256(bytes(vm.parseJsonString(json, ".scheme")));
         vm.startBroadcast();
+        _runFixture(harness, vm.envString("FIXTURE"), vm.envOr("VERIFIER", address(0)), vm.envOr("POINTER", address(0)));
+        vm.stopBroadcast();
+    }
+
+    /// @dev Sends one harness tx per case. Must be called inside an open broadcast.
+    function _runFixture(BenchHarness harness, string memory path, address verifier, address pointer) internal {
+        string memory json = vm.readFile(path);
+        bytes32 scheme = keccak256(bytes(vm.parseJsonString(json, ".scheme")));
         for (uint256 i = 0;; i++) {
             string memory p = string.concat(".cases[", vm.toString(i), "]");
             if (!vm.keyExistsJson(json, p)) break;
-            address target = vm.parseJsonAddress(json, string.concat(p, ".target"));
+            string memory t = vm.parseJsonString(json, string.concat(p, ".target"));
+            address target = (keccak256(bytes(t)) == keccak256("POINTER_VERIFIER") || keccak256(bytes(t)) == keccak256("VERIFIER"))
+                ? verifier
+                : vm.parseJsonAddress(json, string.concat(p, ".target"));
             bytes memory payload = vm.parseJsonBytes(json, string.concat(p, ".payload"));
+            if (vm.keyExistsJson(json, ".pointerSentinel")) {
+                payload = _replace(payload, vm.parseJsonAddress(json, ".pointerSentinel"), pointer);
+            }
             bytes32 expectedWord = vm.parseJsonBytes32(json, string.concat(p, ".expectedWord"));
             harness.bench(scheme, target, payload, expectedWord);
         }
-        vm.stopBroadcast();
+    }
+
+    /// @dev Replaces the first occurrence of the 20-byte `sentinel` in `data` with `pointer` (fixtures embed a
+    ///      sentinel because the key pointer is only known after deployment).
+    function _replace(bytes memory data, address sentinel, address pointer) internal pure returns (bytes memory) {
+        bytes20 s = bytes20(sentinel);
+        bytes20 p = bytes20(pointer);
+        for (uint256 i = 0; i + 20 <= data.length; i++) {
+            bytes20 w;
+            assembly ("memory-safe") { w := mload(add(add(data, 32), i)) }
+            if (w == s) {
+                assembly ("memory-safe") {
+                    let slot := add(add(data, 32), i)
+                    mstore(slot, or(p, and(mload(slot), 0xffffffffffffffffffffffff)))
+                }
+                return data;
+            }
+        }
+        revert("sentinel not found");
     }
 }

@@ -7,9 +7,18 @@ evm_version = "osaka"
 via_ir = true
 optimizer = true
 optimizer_runs = 10000
+additional_compiler_profiles = [
+    { name = "plain", via_ir = false, optimizer = true, optimizer_runs = 10000 },
+]
+compilation_restrictions = [
+    { paths = "lib/ETHDILITHIUM/**", via_ir = false },
+    { paths = "lib/ETHFALCON/**", via_ir = false },
+]
 remappings = [
     "fireblocks-mldsa/=lib/fireblocks-mldsa/",
     "forge-std/=lib/forge-std/src/",
+    "sstore2/=lib/ETHDILITHIUM/lib/sstore2/contracts/",
+    "InterfaceVerifier/=lib/ETHDILITHIUM/lib/InterfaceVerifier/src/",
 ]
 fs_permissions = [
     { access = "read-write", path = "./bench/fixtures" },

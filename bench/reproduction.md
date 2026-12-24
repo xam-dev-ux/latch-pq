@@ -79,8 +79,26 @@ returns `0x...01` on **both Base Sepolia and mainnet**; a vector with one flippe
 the raw call gives 30,775 on both, i.e. about 7,251 above intrinsic gas (an upper bound: the estimator can overshoot), closer to
 EIP-7951's 6,900 than RIP-7212's 3,450. To be confirmed with a measured harness transaction before it is reported as fact.
 
-## Falcon NIST and EPERVIER
+## Targeted measurements of the ZKNox verification entry points (local, simulated with the benchmark fixtures)
 
-Not reproduced yet. ETHFALCON's gas-report averages across entry points with different key encodings (min 2.4M, max 8.9M for NIST
-`verify(bytes,bytes,uint256[],uint256[])`; mean 5.85M) versus the published 3.8M. Targeted measurement of the single verification entry
-point is pending; until it reproduces, these rows stay out of the main benchmark table.
+Gas = `gasleft()` before minus after the STATICCALL in `BenchHarness`, mean over 15 valid signatures; 0 of 5 tampered signatures accepted in every case.
+Each upstream is compiled with its own settings (optimizer 10,000 runs, no via-IR); the key is passed the way the published figure assumes.
+
+| Verifier | Variant | Entry point | Published | Reproduced (mean) | Delta | Status |
+|---|---|---|---:|---:|---:|---|
+| ETHDILITHIUM `ZKNOX_dilithium` | NIST ML-DSA-44 | `verify(bytes pk,bytes m,bytes sig,bytes ctx)`, key as SSTORE2 pointer | 8,094,831 (Fireblocks' baseline) | 8,086,764–8,091,764 | −0.1 % | reproduced; **accepts the standard Wycheproof ML-DSA-44 vectors (FIPS 204 pure mode, empty ctx)** |
+| ETHDILITHIUM `ZKNOX_ethdilithium` | EVM-tuned (Keccak) | same | n/a (their test: 4,834,164) | 4,826,842 | −0.2 % vs their test | reproduced |
+| ETHFALCON `ZKNOX_falcon` | NIST Falcon-512 | `verify(bytes,bytes,uint256[],uint256[])`, key in calldata | 3.8M | 3,623,466 | −4.6 % | reproduced within a few percent of a rounded figure |
+| ETHFALCON `ZKNOX_ethfalcon` | EVM-tuned (Keccak) | same | 1.4M | 1,335,927 | −4.6 % | reproduced within a few percent of a rounded figure |
+| ETHFALCON `ZKNOX_epervier` | EPERVIER, NIST hash | `recover(bytes,bytes,uint256[],uint256[],uint256)` | not published | 3,825,337 | n/a | measured; no published figure to compare |
+| ETHFALCON `ZKNOX_ethepervier` | EPERVIER, Keccak | same | 1.6M | 1,563,779 | −2.3 % | reproduced |
+
+Both EPERVIER variants recover the same address (`0x7f8d9596…b6e7`) from their respective signatures of the same key. The published Falcon figures are rounded to
+one decimal of a million, so the comparison is only as precise as that. The earlier "mean over the gas-report" (5.85M for NIST Falcon) mixed entry points and is superseded.
+Falcon and EPERVIER vectors are generated with ETHFALCON's own Python reference (needs the unpinned `polyntt` package from `ZKNoxHQ/NTT@main`, used only for fixture generation).
+
+## `mldsa-verity` (ETHDILITHIUM V23/V25)
+
+Pinned at `62886bc9dfc7dea9e0ae3a87039dd2f006a1f291` as `lib/ETHDILITHIUM-verity`. Not yet integrated or reproduced: it is a multi-contract system
+(fused kernels, a shared SHAKE helper, a proxy; ~10.3M gas to deploy; 23.8 KB expanded key in calldata) with its own signing/key pipeline. The 465,544 gas (direct) /
+805,695 (whole transaction) figures remain **unreproduced claims** until it is built and measured here.
