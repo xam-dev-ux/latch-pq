@@ -82,7 +82,7 @@ EIP-7951's 6,900 than RIP-7212's 3,450. To be confirmed with a measured harness 
 ## Targeted measurements of the ZKNox verification entry points (local, simulated with the benchmark fixtures)
 
 Gas = `gasleft()` before minus after the STATICCALL in `BenchHarness`, mean over 15 valid signatures; 0 of 5 tampered signatures accepted in every case.
-Each upstream is compiled with its own settings (optimizer 10,000 runs, no via-IR); the key is passed the way the published figure assumes.
+Compiler settings: Fireblocks and ETHDILITHIUM use their own (solc 0.8.30, osaka, optimizer 10,000 runs; via-IR on for Fireblocks, off for ETHDILITHIUM). **ETHFALCON is the exception: it was built here with solc 0.8.30 / `osaka`, not its own 0.8.25 / `cancun`** (the repo-wide `solc_version` overrode it). The effect on gas was measured by running the same fixtures under ETHFALCON's own toolchain: 3,623,809 / 1,336,271 / 3,823,985 / 1,562,428 (Falcon, ETHFALCON, EPERVIER, ETHEPERVIER) against 3,623,466 / 1,335,927 / 3,825,337 / 1,563,779 here, i.e. within 0.1 %. The deployed bytecode is nevertheless not byte-identical to ETHFALCON's own build.
 
 | Verifier | Variant | Entry point | Published | Reproduced (mean) | Delta | Status |
 |---|---|---|---:|---:|---:|---|

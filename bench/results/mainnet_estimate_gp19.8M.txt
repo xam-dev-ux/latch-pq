@@ -1,32 +1,32 @@
-mainnet eth_gasPrice = 19800000 wei (0.019800 gwei); latest block baseFee = 5043848 wei; block 74708538
-ecdsa-secp256k1: gasUsed 29,708 (measured on Sepolia); calldata 292 B; L2 exec 29,708 x 19800000 = 5.882e-07 ETH; L1 data 3.544e-09 ETH; total 5.918e-07 ETH x 5 txs = 2.959e-06 ETH
-p256-precompile: gasUsed 34,256 (measured on Sepolia); calldata 324 B; L2 exec 34,256 x 19800000 = 6.783e-07 ETH; L1 data 4.233e-09 ETH; total 6.825e-07 ETH x 5 txs = 3.413e-06 ETH
-fireblocks-mldsa44: gasUsed 1,291,482 (measured on Sepolia); calldata 2820 B; L2 exec 1,291,482 x 19800000 = 2.557e-05 ETH; L1 data 4.520e-08 ETH; total 2.562e-05 ETH x 5 txs = 1.281e-04 ETH
-zknox-dilithium-nist: gasUsed 8,154,984 (local in-call gas + calldata + harness overhead); calldata 2948 B; L2 exec 8,154,984 x 19800000 = 1.615e-04 ETH; L1 data 4.539e-08 ETH; total 1.615e-04 ETH x 5 txs = 8.076e-04 ETH
-zknox-dilithium-eth: gasUsed 4,895,296 (local in-call gas + calldata + harness overhead); calldata 2948 B; L2 exec 4,895,296 x 19800000 = 9.693e-05 ETH; L1 data 4.595e-08 ETH; total 9.697e-05 ETH x 5 txs = 4.849e-04 ETH
-zknox-falcon512-nist: gasUsed 3,680,988 (local in-call gas + calldata + harness overhead); calldata 2596 B; L2 exec 3,680,988 x 19800000 = 7.288e-05 ETH; L1 data 3.966e-08 ETH; total 7.292e-05 ETH x 5 txs = 3.646e-04 ETH
-zknox-ethfalcon: gasUsed 1,392,952 (local in-call gas + calldata + harness overhead); calldata 2596 B; L2 exec 1,392,952 x 19800000 = 2.758e-05 ETH; L1 data 3.961e-08 ETH; total 2.762e-05 ETH x 5 txs = 1.381e-04 ETH
-zknox-epervier-nist: gasUsed 3,879,812 (local in-call gas + calldata + harness overhead); calldata 2628 B; L2 exec 3,879,812 x 19800000 = 7.682e-05 ETH; L1 data 3.987e-08 ETH; total 7.686e-05 ETH x 5 txs = 3.843e-04 ETH
-zknox-ethepervier: gasUsed 1,618,884 (local in-call gas + calldata + harness overhead); calldata 2628 B; L2 exec 1,618,884 x 19800000 = 3.205e-05 ETH; L1 data 3.980e-08 ETH; total 3.209e-05 ETH x 5 txs = 1.605e-04 ETH
+mainnet eth_gasPrice = 19800000 wei (0.019800 gwei); latest block baseFee = 5888430 wei; block 74729389
+ecdsa-secp256k1: gasUsed 29,708 (measured on Sepolia); calldata 292 B; L2 exec 29,708 x 19800000 = 5.882e-07 ETH; L1 data 2.302e-09 ETH; total 5.905e-07 ETH x 5 txs = 2.953e-06 ETH
+p256-precompile: gasUsed 34,256 (measured on Sepolia); calldata 324 B; L2 exec 34,256 x 19800000 = 6.783e-07 ETH; L1 data 2.750e-09 ETH; total 6.810e-07 ETH x 5 txs = 3.405e-06 ETH
+fireblocks-mldsa44: gasUsed 1,291,482 (measured on Sepolia); calldata 2820 B; L2 exec 1,291,482 x 19800000 = 2.557e-05 ETH; L1 data 3.228e-08 ETH; total 2.560e-05 ETH x 5 txs = 1.280e-04 ETH
+zknox-dilithium-nist: gasUsed 8,157,488 (measured on Sepolia); calldata 2948 B; L2 exec 8,157,488 x 19800000 = 1.615e-04 ETH; L1 data 3.242e-08 ETH; total 1.616e-04 ETH x 5 txs = 8.078e-04 ETH
+zknox-dilithium-eth: gasUsed 4,897,931 (measured on Sepolia); calldata 2948 B; L2 exec 4,897,931 x 19800000 = 9.698e-05 ETH; L1 data 3.281e-08 ETH; total 9.701e-05 ETH x 5 txs = 4.851e-04 ETH
+zknox-falcon512-nist: gasUsed 3,683,754 (measured on Sepolia); calldata 2596 B; L2 exec 3,683,754 x 19800000 = 7.294e-05 ETH; L1 data 2.832e-08 ETH; total 7.297e-05 ETH x 5 txs = 3.648e-04 ETH
+zknox-ethfalcon: gasUsed 1,396,218 (measured on Sepolia); calldata 2596 B; L2 exec 1,396,218 x 19800000 = 2.765e-05 ETH; L1 data 2.829e-08 ETH; total 2.767e-05 ETH x 5 txs = 1.384e-04 ETH
+zknox-epervier-nist: gasUsed 3,883,357 (measured on Sepolia); calldata 2628 B; L2 exec 3,883,357 x 19800000 = 7.689e-05 ETH; L1 data 2.847e-08 ETH; total 7.692e-05 ETH x 5 txs = 3.846e-04 ETH
+zknox-ethepervier: gasUsed 1,621,726 (measured on Sepolia); calldata 2628 B; L2 exec 1,621,726 x 19800000 = 3.211e-05 ETH; L1 data 2.842e-08 ETH; total 3.214e-05 ETH x 5 txs = 1.607e-04 ETH
 
-BENCH TRANSACTIONS (5 per scheme, valid signatures): total 2.474e-03 ETH
-setup BenchHarness: 159,479 gas x 19800000 = 3.158e-06 ETH; L1 data 7.474e-09 ETH
-setup Fireblocks Keccak helper (once per chain): 4,716,322 gas x 19800000 = 9.338e-05 ETH; L1 data 9.063e-08 ETH
-setup Fireblocks key blob (per key): 4,434,501 gas x 19800000 = 8.780e-05 ETH; L1 data 3.654e-07 ETH
-setup Fireblocks MLDSA44Verifier: 5,175,028 gas x 19800000 = 1.025e-04 ETH; L1 data 1.566e-07 ETH
-setup ZKNox dilithium NIST verifier: 3,178,505 gas x 19800000 = 6.293e-05 ETH; L1 data 1.664e-07 ETH
-setup ZKNox dilithium EVM-tuned verifier: 2,483,551 gas x 19800000 = 4.917e-05 ETH; L1 data 1.376e-07 ETH
-setup ZKNox dilithium NIST key (setKey, per key): 4,837,711 gas x 19800000 = 9.579e-05 ETH; L1 data 3.706e-07 ETH
-setup ZKNox dilithium EVM-tuned key (setKey, per key): 4,837,771 gas x 19800000 = 9.579e-05 ETH; L1 data 3.704e-07 ETH
-setup ZKNOX_falcon verifier (gas ESTIMATED = 32,000 + 200 x 10730 B runtime + 8% constructor/other): 2,352,240 gas x 19800000 = 4.657e-05 ETH; L1 data 1.252e-07 ETH
-setup ZKNOX_ethfalcon verifier (gas ESTIMATED = 32,000 + 200 x 7185 B runtime + 8% constructor/other): 1,586,520 gas x 19800000 = 3.141e-05 ETH; L1 data 8.908e-08 ETH
-setup ZKNOX_epervier verifier (gas ESTIMATED = 32,000 + 200 x 8256 B runtime + 8% constructor/other): 1,817,856 gas x 19800000 = 3.599e-05 ETH; L1 data 8.958e-08 ETH
-setup ZKNOX_ethepervier verifier (gas ESTIMATED = 32,000 + 200 x 4387 B runtime + 8% constructor/other): 982,152 gas x 19800000 = 1.945e-05 ETH; L1 data 5.346e-08 ETH
+BENCH TRANSACTIONS (5 per scheme, valid signatures): total 2.476e-03 ETH
+setup BenchHarness: 159,479 gas x 19800000 = 3.158e-06 ETH; L1 data 5.337e-09 ETH
+setup Fireblocks Keccak helper (once per chain): 4,716,322 gas x 19800000 = 9.338e-05 ETH; L1 data 6.472e-08 ETH
+setup Fireblocks key blob (per key): 4,434,501 gas x 19800000 = 8.780e-05 ETH; L1 data 2.610e-07 ETH
+setup Fireblocks MLDSA44Verifier: 5,175,028 gas x 19800000 = 1.025e-04 ETH; L1 data 1.119e-07 ETH
+setup ZKNox dilithium NIST verifier: 3,178,505 gas x 19800000 = 6.293e-05 ETH; L1 data 1.188e-07 ETH
+setup ZKNox dilithium EVM-tuned verifier: 2,483,551 gas x 19800000 = 4.917e-05 ETH; L1 data 9.824e-08 ETH
+setup ZKNox dilithium NIST key (setKey, per key): 4,837,711 gas x 19800000 = 9.579e-05 ETH; L1 data 2.646e-07 ETH
+setup ZKNox dilithium EVM-tuned key (setKey, per key): 4,837,771 gas x 19800000 = 9.579e-05 ETH; L1 data 2.645e-07 ETH
+setup ZKNOX_falcon verifier (gas measured on Sepolia): 2,366,071 gas x 19800000 = 4.685e-05 ETH; L1 data 8.047e-08 ETH
+setup ZKNOX_ethfalcon verifier (gas measured on Sepolia): 1,597,673 gas x 19800000 = 3.163e-05 ETH; L1 data 5.727e-08 ETH
+setup ZKNOX_epervier verifier (gas measured on Sepolia): 1,830,697 gas x 19800000 = 3.625e-05 ETH; L1 data 5.759e-08 ETH
+setup ZKNOX_ethepervier verifier (gas measured on Sepolia): 996,374 gas x 19800000 = 1.973e-05 ETH; L1 data 3.437e-08 ETH
 
-SETUP DEPLOYMENTS: total 7.259e-04 ETH
+SETUP DEPLOYMENTS: total 7.264e-04 ETH
 
-TOTAL ESTIMATE at current gas price: 3.200e-03 ETH = $5.0589 at ETH/USD 1580.74
-  gas price x1: 3.200e-03 ETH
-  gas price x3: 9.594e-03 ETH
-  gas price x10: 3.197e-02 ETH
+TOTAL ESTIMATE at current gas price: 3.202e-03 ETH = $5.0616 at ETH/USD 1580.74
+  gas price x1: 3.202e-03 ETH
+  gas price x3: 9.601e-03 ETH
+  gas price x10: 3.200e-02 ETH
 budget: 0.01 ETH; wallet balance on mainnet: 0.023472061172166093 ETH

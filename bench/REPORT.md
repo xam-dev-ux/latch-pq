@@ -91,3 +91,68 @@ Address: `0x0000000000000000000000000000000000000100` on Base Sepolia (and answe
 | EIP-7623 calldata floor (not binding) | 28,600 | 30,210 | 123,990 |
 
 (First transaction of each run. `gasUsed` is above the floor in all three, so the calldata floor does not set the gas used.)
+
+
+## ZKNox verifiers on Base Sepolia (120 transactions)
+
+One broadcast of 120 transactions (six fixtures × 15 valid + 5 tampered), blocks 76068374–76068468, sender nonces 321+ (nonce delta 120). Same method as above:
+sorted by nonce, calldata of every transaction matched to its fixture case, `Verified.ok` equal to the expectation in all 120 (no mismatches), fee from the receipt with `l1Fee`.
+**Whole-run balance validation: Σ fees = balance(76068373) − balance(76068468), difference 0 wei.** Per-tandem statistics in `bench/results/zknox_*_sepolia.stats.txt`.
+(Slices share blocks, so the balance check is done once over the whole run by `bench/scripts/validate_run.py`.)
+
+### Main table (nine schemes)
+
+| scheme | variant | security level | sig bytes (sent) | key bytes | verify gas (in call) | data bytes (tx calldata) | L1 data gas (units)² | tx gas | measured fee (ETH) | measured fee (USD)¹ | data share of fee² | per-key setup | one-time deploy | first / last tx |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ECDSA secp256k1 (ecrecover) | classical baseline | classical | 96 | 20 (address) | 3,116 | 292 | 3,453 | 29,708 | 1.911e-07 | $0.00030 | 6.7 % | none | none (precompile) | `0x7e8f4070…` / `0x41a9689c…` |
+| P-256 (precompile 0x100) | classical baseline | classical | 64 | 64 (x,y) in calldata | 7,016 | 324 | 3,922 | 34,256 | 2.195e-07 | $0.00035 | 6.4 % | none | none (precompile) | `0x50a4e853…` / `0x0be16a19…` |
+| ML-DSA-44, Fireblocks | NIST FIPS 204 | NIST cat. 2 | 2,420 | 20,545 stored as code | 1,226,356 | 2,820 | 36,242 | 1,291,482 | 9.185e-06 | $0.01452 | 1.6 % | 4,434,501 gas / 2.77e-05 ETH | 9,891,350 gas / 6.01e-05 ETH | `0xff68ad05…` / `0xa6de6b6c…` |
+| ML-DSA-44, ZKNox ETHDILITHIUM | NIST FIPS 204 | NIST cat. 2 | 2,420 | 22,401 stored as code | 8,091,765 | 2,948 | 36,387 | 8,157,488 | 4.910e-05 | $0.07761 | 0.0 % | 4,837,711 gas / 2.91e-05 ETH | 3,178,493 gas / 1.91e-05 ETH | `0x43e041ea…` / `0xa0381a9e…` |
+| ML-DSA-44, ZKNox ETHDILITHIUM (Keccak) | EVM-tuned | NIST cat. 2 (not interoperable) | 2,420 | 22,401 stored as code | 4,831,843 | 2,948 | 36,818 | 4,897,931 | 2.965e-05 | $0.04687 | 0.0 % | 4,837,771 gas / 2.91e-05 ETH | 2,483,551 gas / 1.49e-05 ETH | `0xc6bc3dd7…` / `0x1ad0abfe…` |
+| Falcon-512, ZKNox | NIST (SHAKE) | NIST level 1 | 1,064 | 1,024 in calldata | 3,625,967 | 2,596 | 31,911 | 3,683,754 | 2.245e-05 | $0.03549 | 0.0 % | none | 2,366,071 gas / 1.42e-05 ETH | `0x158b30d6…` / `0xb6c6af8c…` |
+| ETHFALCON (Keccak) | EVM-tuned | level 1 (not interoperable) | 1,064 | 1,024 in calldata | 1,338,427 | 2,596 | 31,914 | 1,396,218 | 8.519e-06 | $0.01347 | 0.1 % | none | 1,597,673 gas / 9.61e-06 ETH | `0xacfb7e94…` / `0x2af32029…` |
+| EPERVIER (recovery) | NIST (SHAKE) | level 1 | 2,120 | none (recovers address) | 3,827,670 | 2,628 | 31,888 | 3,883,357 | 2.363e-05 | $0.03736 | 0.0 % | none | 1,830,697 gas / 1.10e-05 ETH | `0xb5773d2b…` / `0xf3ff9870…` |
+| ETHEPERVIER (recovery, Keccak) | EVM-tuned | level 1 (not interoperable) | 2,120 | none (recovers address) | 1,566,113 | 2,628 | 31,879 | 1,621,726 | 9.741e-06 | $0.01540 | 0.1 % | none | 996,374 gas / 5.99e-06 ETH | `0xb56fbf65…` / `0x01b783a8…` |
+
+¹ ETH/USD = 1580.74 (Coinbase spot, 2026-12-24T16:09Z). Means over the 15 valid-signature transactions per scheme (Base Sepolia, testnet gas prices ≈ 0.006–0.007 gwei). All tx hashes in `bench/results/*.csv`.
+² The L1 data fee is `l1GasUsed × L1 price`; the L1 price of Sepolia fell ~12× between the Fireblocks/baseline runs (≈0.97 gwei, 16:07–16:15Z) and the ZKNox runs (≈0.079 gwei, 18:05Z), so the *data share* and the *total fee* are **not comparable across runs made at different times**. `L1 data gas (units)` is stable per byte count and is the comparable data-cost measure; execution gas and `verify gas` are unaffected.
+
+
+Sizes: "sig bytes (sent)" is what the harness transaction carries, not the standard encoding: ECDSA is three 32-byte words; Falcon is the 40-byte salt plus 32 words of the expanded `s2`
+(the NIST Falcon-512 signature is up to 666 bytes compressed); EPERVIER adds a second 32-word vector and a hint. Standard ML-DSA-44 is 2,420 B signature / 1,312 B public key; the
+verifiers need the key *expanded* (≈20–22 KB) and store it as contract code. `verify gas` is `gasleft()` before minus after the call and includes ≈116 gas of call overhead.
+
+### Findings from these runs (Sepolia, testnet gas prices)
+
+1. **Cost of rejecting an invalid signature.** For Fireblocks, ZKNox Dilithium (both variants), Falcon and ETHFALCON, an invalid signature costs the same as a valid one (differences within the noise of ≤ 0.8 %).
+   **Exception: EPERVIER with a wrong recovery hint reverts early**: 3,388,706 vs ≈ 3.72M gas (−9 %) on NIST and 1,024,311 vs ≈ 1.566M (−35 %) on the Keccak variant. This is one tampered case of each
+   kind (n = 1), so the size of the saving is indicative.
+2. **The SHAKE (NIST) Falcon and EPERVIER verifiers have two gas modes**, ≈ 3.45M and ≈ 3.69M for Falcon-512 and ≈ 3.71M and ≈ 3.95M for EPERVIER (a gap of ≈ 235–240k), for valid and invalid inputs alike
+   (so it depends on the input, not on validity). The Keccak variants do not (standard deviation 735 and 467 gas) and neither do the Dilithium variants. The gap is the size of one extra Keccak-f permutation,
+   which is consistent with a data-dependent number of SHAKE squeezes in hash-to-point; I did not verify that cause.
+3. **Execution dominates the fee on Base.** At the testnet prices seen, execution is > 98 % of the fee for every verifier above 1M gas. The data share depends on the L1 price at the time of the run
+   (Sepolia's L1 price fell ~12× between the first and the ZKNox runs), so use `L1 data gas (units)` to compare data cost across runs; mainnet L1 data fees from the oracle are much smaller than execution (see `mainnet_estimate_*.txt`).
+4. **Calldata is not the discriminating factor between these schemes today**: all nine schemes' transactions carry 0.3–2.9 KB. Setup cost is: the per-key expanded-key deposit costs 4.4–4.8M gas for both ML-DSA verifiers; the Falcon/EPERVIER verifiers need no per-key setup but take the 1 KB key in calldata.
+
+### Two disclosures
+
+- **forge's records and console mislabel contracts.** In the Falcon deployment, forge printed (and saved in its broadcast file) names and gas figures paired with the wrong addresses. The deployed contracts are correct: runtime code at all six verifier addresses is byte-identical
+  to the freshly compiled artifact, the two key pointers hold exactly `0x00 ‖ expanded key`, and `eth_call`s with valid vectors accept in the right verifier and reject in the cross-variant one. Setup costs are therefore taken from the receipt's own `contractAddress` (`bench/scripts/setup_costs.py`), not from forge's labels.
+- **ETHFALCON was compiled with solc 0.8.30 / osaka instead of its own 0.8.25 / cancun** (see `reproduction.md`; effect on gas ≤ 0.1 %).
+
+### Setup costs measured on Sepolia (`bench/results/setup_costs_sepolia.csv`)
+
+| item | gas | fee (ETH) |
+|---|---:|---:|
+| Fireblocks Keccak helper (once per chain) | 4,716,322 | 2.86e-5 |
+| Fireblocks verifier | 5,175,028 | 3.15e-5 |
+| Fireblocks key (20,545 B as code, per key) | 4,434,501 | 2.77e-5 |
+| ZKNox Dilithium NIST verifier / `setKey` (per key) | 3,178,493 / 4,837,711 | 1.91e-5 / 2.91e-5 |
+| ZKNox Dilithium Keccak verifier / `setKey` (per key) | 2,483,551 / 4,837,771 | 1.49e-5 / 2.91e-5 |
+| ZKNox Falcon-512 / ETHFALCON verifier | 2,366,071 / 1,597,673 | 1.42e-5 / 9.61e-6 |
+| ZKNox EPERVIER / ETHEPERVIER verifier | 1,830,697 / 996,374 | 1.10e-5 / 5.99e-6 |
+
+Total of the 12 setup transactions: 2.22e-4 ETH.
+
+### Not yet in this report
+Projections for EIP-8051 / EIP-8355 / EIP-8052 (each EIP must be read for its exact pricing first), the `mldsa-verity` rows, mainnet measurements, charts.

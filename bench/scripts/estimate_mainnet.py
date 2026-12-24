@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Estimate the cost of the mainnet run before sending anything. Read-only (eth_call / eth_gasPrice only).
-Each step is printed. Inputs: measured Sepolia gas (CSV) where it exists, otherwise in-call gas from the local simulation +
-the harness overhead observed in the measured runs; mainnet gas price; L1 data fee from the GasPriceOracle.getL1Fee(bytes) on mainnet."""
+Each step is printed. Inputs: gasUsed measured on Base Sepolia for every scheme and every setup transaction; mainnet gas price; L1 data fee from the GasPriceOracle.getL1Fee(bytes) on mainnet."""
 import csv, json, statistics, subprocess, sys, urllib.request
 RPC = 'https://mainnet.base.org'; ORACLE = '0x420000000000000000000000000000000000000F'
 PRICE = float(sys.argv[1]) if len(sys.argv) > 1 else 1580.74
@@ -27,7 +26,7 @@ def case(name, fixture, incall=None, csvf=None, n=5):
     if csvf:
         rs = [r for r in csv.DictReader(open(csvf)) if r['expected_ok'] == 'True']; gas = statistics.mean(int(r['gas_used']) for r in rs); src = 'measured on Sepolia'
     else:
-        gas = max(21000 + cg + incall + HARNESS_OVERHEAD, 21000 + 10 * tok); src = 'local in-call gas + calldata + harness overhead'
+        raise SystemExit('measured CSV required')
     gas = max(gas, 21000 + 10 * tok)
     l2 = gas * gp; l1 = l1fee(cd); tot = l2 + l1
     rows.append((name, gas, len(bytes.fromhex(cd[2:])), l2, l1, tot, src, n))
@@ -36,12 +35,12 @@ F = 'bench/fixtures/'; R = 'bench/results/'
 case('ecdsa-secp256k1', F + 'ecdsa.json', csvf=R + 'ecdsa_sepolia.csv')
 case('p256-precompile', F + 'p256_cases.json', csvf=R + 'p256_sepolia.csv')
 case('fireblocks-mldsa44', F + 'fireblocks.json', csvf=R + 'fireblocks_mldsa44_sepolia.csv')
-case('zknox-dilithium-nist', F + 'zknox_dilithium_nist.json', incall=8090000)
-case('zknox-dilithium-eth', F + 'zknox_dilithium_eth.json', incall=4830000)
-case('zknox-falcon512-nist', F + 'zknox_falcon_nist.json', incall=3624000)
-case('zknox-ethfalcon', F + 'zknox_ethfalcon.json', incall=1336000)
-case('zknox-epervier-nist', F + 'zknox_epervier_nist.json', incall=3825000)
-case('zknox-ethepervier', F + 'zknox_ethepervier.json', incall=1564000)
+case('zknox-dilithium-nist', F + 'zknox_dilithium_nist.json', csvf=R + 'zknox_dilithium_nist_sepolia.csv')
+case('zknox-dilithium-eth', F + 'zknox_dilithium_eth.json', csvf=R + 'zknox_dilithium_eth_sepolia.csv')
+case('zknox-falcon512-nist', F + 'zknox_falcon_nist.json', csvf=R + 'zknox_falcon_nist_sepolia.csv')
+case('zknox-ethfalcon', F + 'zknox_ethfalcon.json', csvf=R + 'zknox_ethfalcon_sepolia.csv')
+case('zknox-epervier-nist', F + 'zknox_epervier_nist.json', csvf=R + 'zknox_epervier_nist_sepolia.csv')
+case('zknox-ethepervier', F + 'zknox_ethepervier.json', csvf=R + 'zknox_ethepervier_sepolia.csv')
 per_run = sum(r[7] * r[5] for r in rows)
 print(f'\nBENCH TRANSACTIONS (5 per scheme, valid signatures): total {per_run/1e18:.3e} ETH')
 # setup deployments: gas from measured Sepolia deployments / local broadcasts, data fee from real creation bytes
@@ -59,9 +58,8 @@ setup('ZKNox dilithium NIST verifier', 3178505, art('ZKNOX_dilithium', 'ZKNOX_di
 setup('ZKNox dilithium EVM-tuned verifier', 2483551, art('ZKNOX_ethdilithium', 'ZKNOX_ethdilithium.sol')[2:])
 setup('ZKNox dilithium NIST key (setKey, per key)', 4837711, open('bench/fixtures/zknox_dilithium_nist_key.hex').read().strip())
 setup('ZKNox dilithium EVM-tuned key (setKey, per key)', 4837771, open('bench/fixtures/zknox_dilithium_eth_key.hex').read().strip())
-for c, f, g in (('ZKNOX_falcon', 'ZKNOX_falcon', 0), ('ZKNOX_ethfalcon', 'ZKNOX_ethfalcon', 0), ('ZKNOX_epervier', 'ZKNOX_epervier', 0), ('ZKNOX_ethepervier', 'ZKNOX_ethepervier', 0)):
-    code = art(c, f + '.sol'); rt = len(json.load(open(f'out/{f}.sol/{c}.json'))['deployedBytecode']['object'][2:]) // 2
-    setup(f'{c} verifier (gas ESTIMATED = 32,000 + 200 x {rt} B runtime + 8% constructor/other)', int((32000 + 200 * rt) * 1.08), code[2:])
+for c, gas in (('ZKNOX_falcon', 2366071), ('ZKNOX_ethfalcon', 1597673), ('ZKNOX_epervier', 1830697), ('ZKNOX_ethepervier', 996374)):
+    setup(f'{c} verifier (gas measured on Sepolia)', gas, art(c, c + '.sol')[2:])
 sd = sum(s[2] + s[3] for s in setups)
 print(f'\nSETUP DEPLOYMENTS: total {sd/1e18:.3e} ETH')
 tot = per_run + sd
