@@ -11,7 +11,7 @@ import {RunCases} from "./RunCases.s.sol";
 /// @dev Env: HARNESS, DIL_NIST_V, DIL_NIST_K, DIL_ETH_V, DIL_ETH_K, FALCON_V, ETHFALCON_V, EPERVIER_V, ETHEPERVIER_V.
 ///      Run with `--account speedrun` only. UNAUDITED research code.
 contract RunZknoxAll is RunCases {
-    function run() external override {
+    function run() external virtual override {
         BenchHarness h = BenchHarness(vm.envAddress("HARNESS"));
         string memory c = vm.toString(block.chainid);
         string memory dil = _read(string.concat("bench/deployments/zknox_dilithium_", c, ".json"));

@@ -1,0 +1,13 @@
+mainnet eth_gasPrice now = 6000000 wei; cap = 12000000 wei; ETH/USD 1580.74 (Coinbase spot 2026-12-24T16:09Z)
+
+step                                                            txs          gas  L1 data fee ETH  exec @now ETH  exec @cap ETH
+1 DeployBench: harness + Fireblocks helper/key blob/verifier      4   14,485,330        3.042e-07      8.691e-05      1.738e-04
+2 DeployZknoxDilithium: 2 verifiers + 2 setKey                    4   15,337,526        5.120e-07      9.203e-05      1.841e-04
+3 DeployZknoxFalcon: 4 verifiers (upstream toolchain)             4    6,760,388        1.759e-07      4.056e-05      8.112e-05
+4 RunMainnet: 9 schemes x (5 valid + 1 invalid)                  54  149,902,964        8.982e-07      8.994e-04      1.799e-03
+TOTAL                                                            66  186,486,208        1.890e-06      1.119e-03      2.238e-03
+
+TOTAL at current price: 1.121e-03 ETH = $1.77   (execution 1.119e-03 + L1 data 1.890e-06)
+
+TOTAL worst case: every tx at the 12M-wei cap: 2.240e-03 ETH = $3.54   (execution 2.238e-03 + L1 data 1.890e-06)
+budget 0.01 ETH; wallet balance on mainnet: 0.023472061172166093 ETH

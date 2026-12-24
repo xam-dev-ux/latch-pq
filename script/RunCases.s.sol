@@ -22,6 +22,7 @@ contract RunCases is Script {
         for (uint256 i = 0;; i++) {
             string memory p = string.concat(".cases[", vm.toString(i), "]");
             if (!vm.keyExistsJson(json, p)) break;
+            if (!_include(i)) continue;
             string memory t = vm.parseJsonString(json, string.concat(p, ".target"));
             address target = (keccak256(bytes(t)) == keccak256("POINTER_VERIFIER") || keccak256(bytes(t)) == keccak256("VERIFIER"))
                 ? verifier
@@ -31,8 +32,22 @@ contract RunCases is Script {
                 payload = _replace(payload, vm.parseJsonAddress(json, ".pointerSentinel"), pointer);
             }
             bytes32 expectedWord = vm.parseJsonBytes32(json, string.concat(p, ".expectedWord"));
-            harness.bench(scheme, target, payload, expectedWord);
+            bool expectedOk = vm.keyExistsJson(json, string.concat(p, ".expected")) ? vm.parseJsonBool(json, string.concat(p, ".expected")) : true;
+            _dispatch(harness, scheme, target, payload, expectedWord, expectedOk);
         }
+    }
+
+    /// @dev Which fixture cases to send; all by default (subclasses restrict it).
+    function _include(uint256) internal view virtual returns (bool) {
+        return true;
+    }
+
+    /// @dev What to do with one case: send a harness transaction (default).
+    function _dispatch(BenchHarness harness, bytes32 scheme, address target, bytes memory payload, bytes32 expectedWord, bool)
+        internal
+        virtual
+    {
+        harness.bench(scheme, target, payload, expectedWord);
     }
 
     /// @dev Replaces the first occurrence of the 20-byte `sentinel` in `data` with `pointer` (fixtures embed a

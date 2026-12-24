@@ -25,3 +25,21 @@ fs_permissions = [
     { access = "read", path = "./lib/fireblocks-mldsa/helpers" },
     { access = "read-write", path = "./bench/deployments" },
 ]
+
+# ETHFALCON family built with the upstream project's own toolchain (solc 0.8.25, cancun, no via-IR, 10000 runs).
+# Used only for script/DeployZknoxFalcon.s.sol:  FOUNDRY_PROFILE=falcon forge script ...
+[profile.falcon]
+src = "src"
+out = "out-falcon"
+cache_path = "cache-falcon"
+libs = ["lib"]
+solc_version = "0.8.25"
+evm_version = "cancun"
+via_ir = false
+optimizer = true
+optimizer_runs = 10000
+additional_compiler_profiles = []
+compilation_restrictions = []
+remappings = [
+    "forge-std/=lib/forge-std/src/",
+]
