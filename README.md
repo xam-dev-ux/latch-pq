@@ -1,21 +1,66 @@
-# BaseLatch (`latch-pq`)
+## Foundry
 
-A lattice-based latch for Base: (1) a reproducible benchmark of what post-quantum signature verification costs on Base, in gas and dollars; (2) a minimal vault whose funds can only move with a valid ML-DSA-44 (FIPS 204) signature.
+**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
 
-> **WARNING — experimental research code.** The vault and every upstream verifier it uses are **unaudited**. Testnet or symbolic amounts only. This is not a product.
+Foundry consists of:
 
-## Benchmark results
+- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
+- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
+- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
+- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
 
-_Pending — see `bench/REPORT.md` once measurements exist._
+## Documentation
 
-## Deployed addresses
+https://book.getfoundry.sh/
 
-_None yet._
+## Usage
 
-## Limitations
+### Build
 
-_To be filled in as results arrive._
+```shell
+$ forge build
+```
 
-## Credits
+### Test
 
-_Upstream verifiers (with pinned commits and licenses) will be credited here: Fireblocks ML-DSA-44, ZKNox ETHFALCON, ZKNox ETHDILITHIUM._
+```shell
+$ forge test
+```
+
+### Format
+
+```shell
+$ forge fmt
+```
+
+### Gas Snapshots
+
+```shell
+$ forge snapshot
+```
+
+### Anvil
+
+```shell
+$ anvil
+```
+
+### Deploy
+
+```shell
+$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
+```
+
+### Cast
+
+```shell
+$ cast <subcommand>
+```
+
+### Help
+
+```shell
+$ forge --help
+$ anvil --help
+$ cast --help
+```

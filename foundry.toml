@@ -1,0 +1,13 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+remappings = [
+    "ETHDILITHIUM/=lib/ETHDILITHIUM/src/",
+    "ETHFALCON/=lib/ETHFALCON/src/",
+    "fireblocks-mldsa/=lib/fireblocks-mldsa/",
+    "forge-std/=lib/fireblocks-mldsa/lib/forge-std/src/",
+    "sstore2/=lib/ETHFALCON/lib/sstore2/contracts/",
+]
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options
