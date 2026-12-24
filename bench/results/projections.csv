@@ -1,0 +1,4 @@
+scheme,eip,measured_tx_gas,measured_verify_gas,proposed_verify_gas,calls,projected_tx_gas,ratio,extra_calldata_bytes,note
+ML-DSA-44 Fireblocks,EIP-8355,1291481.6666666667,1226355.6666666667,6506,1,92420.0,13.974049628507538,1292,"ML-DSA-44 at 0x12, 6500 + 6*ceil(msg/32); needs 1312 B public key in calldata (measured tx carries a 20 B address)"
+ML-DSA-44 ZKNox,EIP-8355,8157487.666666667,8091764.666666667,6506,1,93017.0,87.6988901670304,1292,same price; measured tx and key storage differ
+Falcon-512 ZKNox,EIP-8052,3683754.2666666666,3625966.8666666667,3000,2,61019.39999999991,60.37021450008804,0,"lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B"

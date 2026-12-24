@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+"""Projections for proposed precompiles + charts, generated from the measured CSVs.
+
+PROJECTION, not measurement: take the measured transaction, replace only the cost of
+the verification call by the price a proposal specifies, keep calldata and all other
+overhead as measured.
+
+  projected_tx_gas = measured_tx_gas - measured_verify_gas(in call, incl. ~116 call overhead)
+                     + calls * CALL_OVERHEAD + proposed_gas + 16 * extra_calldata_bytes
+Prices are taken from the EIP texts read on 2026-12-24 (see PRICING below).
+Usage: projections.py [ETHUSD] [eth_usd_note]
+"""
+import csv, math, statistics as st, sys, os
+R = 'bench/results'
+CALL = 116  # call overhead measured with ecrecover (3,116 in call - 3,000)
+ETHUSD = float(sys.argv[1]) if len(sys.argv) > 1 else 1580.74
+MAINNET_GP = [6.0e6, 19.8e6]  # wei, observed eth_gasPrice range on 2026-12-24 (see mainnet_estimate_*.txt)
+
+def load(name):
+    rows = [r for r in csv.DictReader(open(f'{R}/{name}_sepolia.csv')) if r['kind'] == 'valid']
+    f = lambda k: st.mean(float(r[k]) for r in rows)
+    return dict(n=len(rows), tx=f('gas_used'), ver=f('verify_gas'), fee=f('total_fee_wei'),
+                l1u=f('l1_gas_used'), cd=f('calldata_bytes'))
+
+def mldsa_8355(msg_len, pk=1312, sig=2420, base=6500):          # EIP-8355 ML-DSA-44
+    return base + 6 * math.ceil(max(0, (pk + sig + msg_len) - pk - sig) / 32)
+
+M = {k: load(k) for k in ['ecdsa', 'p256', 'fireblocks_mldsa44', 'zknox_dilithium_nist', 'zknox_dilithium_eth',
+                          'zknox_falcon_nist', 'zknox_ethfalcon', 'zknox_epervier_nist', 'zknox_ethepervier']}
+LABEL = {'ecdsa': 'ECDSA (ecrecover)', 'p256': 'P-256 (0x100)', 'fireblocks_mldsa44': 'ML-DSA-44 Fireblocks',
+         'zknox_dilithium_nist': 'ML-DSA-44 ZKNox', 'zknox_dilithium_eth': 'ML-DSA-44 ZKNox (Keccak)',
+         'zknox_falcon_nist': 'Falcon-512 ZKNox', 'zknox_ethfalcon': 'ETHFALCON (Keccak)',
+         'zknox_epervier_nist': 'EPERVIER', 'zknox_ethepervier': 'ETHEPERVIER (Keccak)'}
+
+MSG = 12  # message bytes in the ML-DSA fixtures (<= 32)
+rows = []
+def proj(key, eip, proposed, calls, note, extra_data_bytes=0):
+    m = M[key]
+    gas = m['tx'] - m['ver'] + calls * CALL + proposed + 16 * extra_data_bytes  # 16 gas per extra (non-zero) calldata byte
+    # fee: execution part at the measured Sepolia price, data part unchanged (+ native input size, informational)
+    rows.append(dict(scheme=LABEL[key], eip=eip, measured_tx_gas=m['tx'], measured_verify_gas=m['ver'],
+                     proposed_verify_gas=proposed, calls=calls, projected_tx_gas=gas,
+                     ratio=m['tx'] / gas, extra_calldata_bytes=extra_data_bytes, note=note))
+
+p44 = mldsa_8355(MSG)
+proj('fireblocks_mldsa44', 'EIP-8355', p44, 1,
+     'ML-DSA-44 at 0x12, 6500 + 6*ceil(msg/32); needs 1312 B public key in calldata (measured tx carries a 20 B address)', 1312 - 20)
+proj('zknox_dilithium_nist', 'EIP-8355', p44, 1, 'same price; measured tx and key storage differ', 1312 - 20)
+proj('zknox_falcon_nist', 'EIP-8052', 3000, 2,
+     'lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B', 0)
+os.makedirs(R, exist_ok=True)
+with open(f'{R}/projections.csv', 'w', newline='') as f:
+    w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+
+def usd(gas, gp): return gas * gp / 1e18 * ETHUSD
+lines = ['PROJECTIONS (not measurements). Source rows: measured means over 15 valid txs on Base Sepolia.',
+         f'ETH/USD {ETHUSD} (Coinbase spot 2026-12-24T16:09Z); execution fee only = gas x gas price, data fee excluded.', '']
+for r in rows:
+    lines.append(f"{r['scheme']} via {r['eip']}: measured tx {r['measured_tx_gas']:,.0f} gas -> projected {r['projected_tx_gas']:,.0f} gas "
+                 f"(verify {r['measured_verify_gas']:,.0f} -> {r['proposed_verify_gas']:,} + {r['calls']}x{CALL} call overhead + {16*r['extra_calldata_bytes']:,} gas for {r['extra_calldata_bytes']} extra calldata bytes), x{r['ratio']:.0f} lower")
+    for gp in MAINNET_GP:
+        lines.append(f"    exec fee at {gp/1e6:.1f}M wei: measured {usd(r['measured_tx_gas'], gp):.5f} USD -> projected {usd(r['projected_tx_gas'], gp):.5f} USD")
+    lines.append(f"    note: {r['note']}")
+lines += ['', 'No projection: ML-DSA-44 via EIP-8051 (the EIP covers ML-DSA-65/87 only; 17,000 / 27,000 gas, not comparable to the 44 measurements);',
+          'EPERVIER / ETHEPERVIER and the Keccak ML-DSA / ETHFALCON variants (no proposal; EIP-8052 leaves the Keccak PRNG details unspecified).']
+open(f'{R}/projections.txt', 'w').write('\n'.join(lines) + '\n')
+print('\n'.join(lines))
+
+# ---- charts (matplotlib, SVG) ----
+import matplotlib; matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 10, 'svg.fonttype': 'none'})
+BLUE, ORANGE, INK, MUTED, GRID = '#257de0', '#f47230', '#191919', '#666666', '#e6e6e6'
+def style(ax):
+    for s in ('top', 'right', 'left'): ax.spines[s].set_visible(False)
+    ax.spines['bottom'].set_color(GRID); ax.tick_params(colors=MUTED, length=0)
+    ax.xaxis.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True)
+    ax.title.set_color(INK)
+
+# 1: measured verification gas, nine schemes (linear)
+order = sorted(M, key=lambda k: M[k]['ver'])
+fig, ax = plt.subplots(figsize=(8.2, 4.4))
+ys = range(len(order))
+ax.barh(list(ys), [M[k]['ver'] / 1e6 for k in order], color=BLUE, height=.55)
+for y, k in zip(ys, order):
+    ax.text(M[k]['ver'] / 1e6 + .08, y, f"{M[k]['ver']:,.0f}", va='center', color=INK, fontsize=9)
+ax.set_yticks(list(ys)); ax.set_yticklabels([LABEL[k] for k in order], color=INK)
+ax.set_xlim(0, 9.6); ax.set_xlabel('gas spent inside the verification call, millions (mean of 15 valid signatures, Base Sepolia)', color=MUTED)
+ax.set_title('Measured on-chain verification cost, by scheme', loc='left', fontsize=11, fontweight='bold')
+style(ax); fig.tight_layout(); fig.savefig(f'{R}/chart_measured_verify_gas.svg'); fig.savefig(f'{R}/chart_measured_verify_gas.png', dpi=130); plt.close(fig)
+
+# 2: measured vs projected tx gas (log), where a proposal exists
+fig, ax = plt.subplots(figsize=(8.2, 3.2))
+n = len(rows)
+for i, r in enumerate(rows):
+    y = n - 1 - i
+    ax.barh(y + .17, r['measured_tx_gas'], height=.3, color=BLUE)
+    ax.barh(y - .17, r['projected_tx_gas'], height=.3, color='white', edgecolor=ORANGE, hatch='////', lw=1.2)
+    ax.text(r['measured_tx_gas'] * 1.12, y + .17, f"measured {r['measured_tx_gas']:,.0f}", va='center', fontsize=8.5, color=INK)
+    ax.text(r['projected_tx_gas'] * 1.12, y - .17, f"projected {r['projected_tx_gas']:,.0f}  ({r['eip']})", va='center', fontsize=8.5, color=INK)
+ax.set_xscale('log'); ax.set_xlim(1e4, 4e7)
+ax.set_yticks(range(n)); ax.set_yticklabels([r['scheme'] for r in rows][::-1], color=INK)
+ax.set_xlabel('whole-transaction gas (log scale)', color=MUTED)
+ax.set_title('PROJECTION vs measurement: only the verification price is replaced', loc='left', fontsize=11, fontweight='bold')
+style(ax); fig.tight_layout(); fig.savefig(f'{R}/chart_projection_tx_gas.svg'); fig.savefig(f'{R}/chart_projection_tx_gas.png', dpi=130); plt.close(fig)
+print('charts written')
