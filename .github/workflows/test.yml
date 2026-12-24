@@ -21,15 +21,29 @@ jobs:
 
       - name: Install Foundry
         uses: foundry-rs/foundry-toolchain@v1
+        with:
+          # the version every measurement in bench/ was produced with
+          version: v1.7.1
 
       - name: Show Forge version
         run: forge --version
 
-      - name: Run Forge fmt
-        run: forge fmt --check
+      # Only this repository's own Solidity; the pinned third-party code under lib/ keeps its upstream formatting.
+      - name: Format check (own sources)
+        run: forge fmt --check src script test
 
-      - name: Run Forge build
-        run: forge build --sizes
+      # Default profile: solc 0.8.30 / osaka. Compiles the harness, the scripts and the Fireblocks and ETHDILITHIUM verifiers
+      # (the latter with their upstream settings through compilation_restrictions).
+      # No `--sizes`: it only reports this repository's own contracts, never the third-party verifiers, so it checks nothing useful here.
+      - name: Build (default profile)
+        run: forge build
 
-      - name: Run Forge tests
+      # Falcon profile: the ETHFALCON family with its upstream toolchain (solc 0.8.25 / cancun), as deployed. A local dry run
+      # (no RPC, no keys, nothing broadcast) compiles exactly the contracts the deployment script creates and runs the script once.
+      - name: Build and dry-run Falcon deployment (falcon profile)
+        run: forge script script/DeployZknoxFalcon.s.sol
+        env:
+          FOUNDRY_PROFILE: falcon
+
+      - name: Tests
         run: forge test -vvv

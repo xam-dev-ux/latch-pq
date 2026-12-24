@@ -4,8 +4,20 @@ pragma solidity ^0.8.25;
 import {Test, Vm} from "forge-std/Test.sol";
 import {BenchHarness} from "../src/BenchHarness.sol";
 
-contract Yes { fallback() external { assembly { mstore(0, 1) return(0, 32) } } }
-contract Reverts { fallback() external { revert(); } }
+contract Yes {
+    fallback() external {
+        assembly {
+            mstore(0, 1)
+            return(0, 32)
+        }
+    }
+}
+
+contract Reverts {
+    fallback() external {
+        revert();
+    }
+}
 
 contract BenchHarnessTest is Test {
     BenchHarness h = new BenchHarness();
@@ -14,9 +26,17 @@ contract BenchHarnessTest is Test {
         (address signer, uint256 pk) = makeAddrAndKey("s");
         bytes32 d = keccak256("m");
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, d);
-        bool ok = h.bench(keccak256("ecdsa"), address(1), abi.encode(d, uint256(v), r, s), bytes32(uint256(uint160(signer))));
+        bool ok =
+            h.bench(keccak256("ecdsa"), address(1), abi.encode(d, uint256(v), r, s), bytes32(uint256(uint160(signer))));
         assertTrue(ok);
-        assertFalse(h.bench(keccak256("ecdsa"), address(1), abi.encode(keccak256("x"), uint256(v), r, s), bytes32(uint256(uint160(signer)))));
+        assertFalse(
+            h.bench(
+                keccak256("ecdsa"),
+                address(1),
+                abi.encode(keccak256("x"), uint256(v), r, s),
+                bytes32(uint256(uint160(signer)))
+            )
+        );
     }
 
     function test_reports_gas_and_failure() public {

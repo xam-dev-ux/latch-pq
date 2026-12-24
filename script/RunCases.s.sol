@@ -24,7 +24,8 @@ contract RunCases is Script {
             if (!vm.keyExistsJson(json, p)) break;
             if (!_include(i)) continue;
             string memory t = vm.parseJsonString(json, string.concat(p, ".target"));
-            address target = (keccak256(bytes(t)) == keccak256("POINTER_VERIFIER") || keccak256(bytes(t)) == keccak256("VERIFIER"))
+            address target = (keccak256(bytes(t)) == keccak256("POINTER_VERIFIER")
+                    || keccak256(bytes(t)) == keccak256("VERIFIER"))
                 ? verifier
                 : vm.parseJsonAddress(json, string.concat(p, ".target"));
             bytes memory payload = vm.parseJsonBytes(json, string.concat(p, ".payload"));
@@ -32,7 +33,9 @@ contract RunCases is Script {
                 payload = _replace(payload, vm.parseJsonAddress(json, ".pointerSentinel"), pointer);
             }
             bytes32 expectedWord = vm.parseJsonBytes32(json, string.concat(p, ".expectedWord"));
-            bool expectedOk = vm.keyExistsJson(json, string.concat(p, ".expected")) ? vm.parseJsonBool(json, string.concat(p, ".expected")) : true;
+            bool expectedOk = vm.keyExistsJson(json, string.concat(p, ".expected"))
+                ? vm.parseJsonBool(json, string.concat(p, ".expected"))
+                : true;
             _dispatch(harness, scheme, target, payload, expectedWord, expectedOk);
         }
     }
@@ -43,10 +46,14 @@ contract RunCases is Script {
     }
 
     /// @dev What to do with one case: send a harness transaction (default).
-    function _dispatch(BenchHarness harness, bytes32 scheme, address target, bytes memory payload, bytes32 expectedWord, bool)
-        internal
-        virtual
-    {
+    function _dispatch(
+        BenchHarness harness,
+        bytes32 scheme,
+        address target,
+        bytes memory payload,
+        bytes32 expectedWord,
+        bool
+    ) internal virtual {
         harness.bench(scheme, target, payload, expectedWord);
     }
 

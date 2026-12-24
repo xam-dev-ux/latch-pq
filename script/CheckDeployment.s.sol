@@ -22,10 +22,14 @@ contract CheckDeployment is RunMainnet {
         return i == 0 || i == 15;
     }
 
-    function _dispatch(BenchHarness, bytes32, address target, bytes memory payload, bytes32 expectedWord, bool expectedOk)
-        internal
-        override
-    {
+    function _dispatch(
+        BenchHarness,
+        bytes32,
+        address target,
+        bytes memory payload,
+        bytes32 expectedWord,
+        bool expectedOk
+    ) internal override {
         (bool ok, bytes memory ret) = target.staticcall(payload);
         bool accepted = ok && ret.length >= 32 && bytes32(ret) == expectedWord;
         require(accepted == expectedOk, "verifier result differs from fixture expectation");

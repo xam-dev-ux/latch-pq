@@ -10,8 +10,10 @@ import {ZKNOX_ethdilithium} from "lib/ETHDILITHIUM/src/ZKNOX_ethdilithium.sol";
 ///      Verifiers are compiled with ETHDILITHIUM's own settings (optimizer 10000 runs, no via-IR).
 contract DeployZknoxDilithium is Script {
     function run() external {
-        bytes memory nistKey = vm.parseBytes(string.concat("0x", vm.trim(vm.readFile("bench/fixtures/zknox_dilithium_nist_key.hex"))));
-        bytes memory ethKey = vm.parseBytes(string.concat("0x", vm.trim(vm.readFile("bench/fixtures/zknox_dilithium_eth_key.hex"))));
+        bytes memory nistKey =
+            vm.parseBytes(string.concat("0x", vm.trim(vm.readFile("bench/fixtures/zknox_dilithium_nist_key.hex"))));
+        bytes memory ethKey =
+            vm.parseBytes(string.concat("0x", vm.trim(vm.readFile("bench/fixtures/zknox_dilithium_eth_key.hex"))));
         vm.startBroadcast();
         ZKNOX_dilithium nist = new ZKNOX_dilithium();
         ZKNOX_ethdilithium eth = new ZKNOX_ethdilithium();

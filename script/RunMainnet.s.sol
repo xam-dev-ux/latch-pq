@@ -37,8 +37,18 @@ contract RunMainnet is RunZknoxAll {
         _runFixture(h, "bench/fixtures/ecdsa.json", address(0), address(0));
         _runFixture(h, "bench/fixtures/p256_cases.json", address(0), address(0));
         _fireblocks(h, _addr(b, ".fireblocks_verifier"), _addr(b, ".fireblocks_key_blob"));
-        _maybe(h, "bench/fixtures/zknox_dilithium_nist.json", _addr(dil, ".dil_nist_verifier"), _addr(dil, ".dil_nist_key_pointer"));
-        _maybe(h, "bench/fixtures/zknox_dilithium_eth.json", _addr(dil, ".dil_eth_verifier"), _addr(dil, ".dil_eth_key_pointer"));
+        _maybe(
+            h,
+            "bench/fixtures/zknox_dilithium_nist.json",
+            _addr(dil, ".dil_nist_verifier"),
+            _addr(dil, ".dil_nist_key_pointer")
+        );
+        _maybe(
+            h,
+            "bench/fixtures/zknox_dilithium_eth.json",
+            _addr(dil, ".dil_eth_verifier"),
+            _addr(dil, ".dil_eth_key_pointer")
+        );
         _maybe(h, "bench/fixtures/zknox_falcon_nist.json", _addr(fal, ".falcon_nist_verifier"), address(0));
         _maybe(h, "bench/fixtures/zknox_ethfalcon.json", _addr(fal, ".ethfalcon_verifier"), address(0));
         _maybe(h, "bench/fixtures/zknox_epervier_nist.json", _addr(fal, ".epervier_nist_verifier"), address(0));
@@ -51,7 +61,10 @@ contract RunMainnet is RunZknoxAll {
     }
 
     function _fireblocks(BenchHarness h, address verifier, address blob) internal {
-        if (verifier.code.length == 0 || blob.code.length == 0) { console2.log("SKIP (no fireblocks code)"); return; }
+        if (verifier.code.length == 0 || blob.code.length == 0) {
+            console2.log("SKIP (no fireblocks code)");
+            return;
+        }
         string memory json = vm.readFile("bench/fixtures/fireblocks.json");
         for (uint256 i = 0; i < 20; i++) {
             if (!_include(i)) continue;
@@ -59,7 +72,14 @@ contract RunMainnet is RunZknoxAll {
             bytes memory msg_ = vm.parseJsonBytes(json, string.concat(p, ".msg"));
             bytes memory sig = vm.parseJsonBytes(json, string.concat(p, ".sig"));
             bool expected = vm.parseJsonBool(json, string.concat(p, ".expected"));
-            _dispatch(h, keccak256("fireblocks-mldsa44"), verifier, abi.encodeCall(MLDSA44Verifier.verify, (blob, msg_, sig)), bytes32(uint256(1)), expected);
+            _dispatch(
+                h,
+                keccak256("fireblocks-mldsa44"),
+                verifier,
+                abi.encodeCall(MLDSA44Verifier.verify, (blob, msg_, sig)),
+                bytes32(uint256(1)),
+                expected
+            );
         }
     }
 }

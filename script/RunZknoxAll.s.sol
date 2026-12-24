@@ -17,8 +17,18 @@ contract RunZknoxAll is RunCases {
         string memory dil = _read(string.concat("bench/deployments/zknox_dilithium_", c, ".json"));
         string memory fal = _read(string.concat("bench/deployments/zknox_falcon_", c, ".json"));
         vm.startBroadcast();
-        _maybe(h, "bench/fixtures/zknox_dilithium_nist.json", _addr(dil, ".dil_nist_verifier"), _addr(dil, ".dil_nist_key_pointer"));
-        _maybe(h, "bench/fixtures/zknox_dilithium_eth.json", _addr(dil, ".dil_eth_verifier"), _addr(dil, ".dil_eth_key_pointer"));
+        _maybe(
+            h,
+            "bench/fixtures/zknox_dilithium_nist.json",
+            _addr(dil, ".dil_nist_verifier"),
+            _addr(dil, ".dil_nist_key_pointer")
+        );
+        _maybe(
+            h,
+            "bench/fixtures/zknox_dilithium_eth.json",
+            _addr(dil, ".dil_eth_verifier"),
+            _addr(dil, ".dil_eth_key_pointer")
+        );
         _maybe(h, "bench/fixtures/zknox_falcon_nist.json", _addr(fal, ".falcon_nist_verifier"), address(0));
         _maybe(h, "bench/fixtures/zknox_ethfalcon.json", _addr(fal, ".ethfalcon_verifier"), address(0));
         _maybe(h, "bench/fixtures/zknox_epervier_nist.json", _addr(fal, ".epervier_nist_verifier"), address(0));
@@ -27,7 +37,11 @@ contract RunZknoxAll is RunCases {
     }
 
     function _read(string memory path) internal view returns (string memory) {
-        try vm.readFile(path) returns (string memory s) { return s; } catch { return ""; }
+        try vm.readFile(path) returns (string memory s) {
+            return s;
+        } catch {
+            return "";
+        }
     }
 
     function _addr(string memory json, string memory key) internal view returns (address) {
@@ -37,9 +51,18 @@ contract RunZknoxAll is RunCases {
 
     /// @dev Skips a fixture (with a log line) unless the verifier, and the key pointer when one is needed, have code.
     function _maybe(BenchHarness h, string memory path, address v, address k) internal {
-        if (v.code.length == 0) { console2.log("SKIP (no verifier code):", path); return; }
-        if (keccak256(bytes(path)) == keccak256("bench/fixtures/zknox_dilithium_nist.json") || keccak256(bytes(path)) == keccak256("bench/fixtures/zknox_dilithium_eth.json")) {
-            if (k.code.length == 0) { console2.log("SKIP (no key pointer code):", path); return; }
+        if (v.code.length == 0) {
+            console2.log("SKIP (no verifier code):", path);
+            return;
+        }
+        if (
+            keccak256(bytes(path)) == keccak256("bench/fixtures/zknox_dilithium_nist.json")
+                || keccak256(bytes(path)) == keccak256("bench/fixtures/zknox_dilithium_eth.json")
+        ) {
+            if (k.code.length == 0) {
+                console2.log("SKIP (no key pointer code):", path);
+                return;
+            }
         }
         _runFixture(h, path, v, k);
     }
