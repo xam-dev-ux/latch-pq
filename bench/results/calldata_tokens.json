@@ -1,0 +1,22 @@
+{
+ "fireblocks_mldsa44": {
+  "bytes": 2820,
+  "zero": 327,
+  "tokens": 10299
+ },
+ "zknox_dilithium_nist": {
+  "bytes": 2948,
+  "zero": 450,
+  "tokens": 10442
+ },
+ "zknox_falcon_nist": {
+  "bytes": 2596,
+  "zero": 647,
+  "tokens": 8443
+ },
+ "zknox_dilithium_eth": {
+  "bytes": 2948,
+  "zero": 425,
+  "tokens": 10517
+ }
+}

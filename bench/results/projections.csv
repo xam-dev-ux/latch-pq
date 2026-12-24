@@ -1,4 +1,7 @@
-scheme,eip,measured_tx_gas,measured_verify_gas,proposed_verify_gas,calls,projected_tx_gas,ratio,extra_calldata_bytes,note
-ML-DSA-44 Fireblocks,EIP-8355,1291481.6666666667,1226355.6666666667,6506,1,92420.0,13.974049628507538,1292,"ML-DSA-44 at 0x12, 6500 + 6*ceil(msg/32); needs 1312 B public key in calldata (measured tx carries a 20 B address)"
-ML-DSA-44 ZKNox,EIP-8355,8157487.666666667,8091764.666666667,6506,1,93017.0,87.6988901670304,1292,same price; measured tx and key storage differ
-Falcon-512 ZKNox,EIP-8052,3683754.2666666666,3625966.8666666667,3000,2,61019.39999999991,60.37021450008804,0,"lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B"
+scheme,eip,measured_tx_gas,measured_verify_gas,proposed_verify_gas,calls,standard_projected_gas,calldata_floor_gas,projected_tx_gas,floor_binds,ratio,extra_calldata_bytes,note
+ML-DSA-44 Fireblocks,EIP-8355,1291481.6666666667,1226355.6666666667,6506,1,92420.0,175670,175670,True,7.351748543670898,1292,"ML-DSA-44 at 0x12, 6500 + 6*ceil(msg/32); needs the 1312 B public key in calldata (measured tx carries a 20 B address)"
+ML-DSA-44 ZKNox,EIP-8355,8157487.666666667,8091764.666666667,6506,1,93017.0,177100,177100,True,46.06147750799925,1292,same price; needs the 1312 B public key in calldata
+Falcon-512 ZKNox,EIP-8052,3683754.2666666666,3625966.8666666667,3000,2,61019.39999999991,105430,105430,True,34.94028518132094,0,"lower bound: H2P (SHAKE256) 1000 + CORE 2000, two precompile calls; native sig/key encodings differ from the measured 1,064 B / 1,024 B"
+ML-DSA-44 Fireblocks,EIP-8051 (superseded rev.),1291481.6666666667,1226355.6666666667,4500,1,397614.0,943670,943670,True,1.368573406664053,20492,"VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (Fireblocks prepared blob is 20,545 B, a different layout)"
+ML-DSA-44 ZKNox,EIP-8051 (superseded rev.),8157487.666666667,8091764.666666667,4500,1,398211.0,945100,945100,True,8.631348710894791,20492,"VERIFY_MLDSA 0x12, 4500 gas; 20,512 B expanded key in calldata (ZKNox key is 22,400 B)"
+ML-DSA-44 ZKNox (Keccak),EIP-8051 (superseded rev.),4897931.466666667,4831842.866666666,4500,1,398576.60000000056,945850,945850,True,5.178338496237952,20492,"VERIFY_MLDSA_ETH 0x13 (Keccak variant), 4500 gas; 20,512 B expanded key in calldata"
