@@ -1,0 +1,14 @@
+blocks [76035302, 76035303]; txs in range from sender (nonce delta) = 20, bench txs = 20
+sum of receipt fees = 3821835356354 wei; balance(76035301) - balance(76035303) = 3821835356354 wei; diff = 0 wei
+valid
+  gas_used: n=15 mean=29708.0 median=29712.0 min=29688 max=29712 sd=7.2
+  verify_gas: n=15 mean=3116.0 median=3116.0 min=3116 max=3116 sd=0.0
+  total_fee_wei: n=15 mean=191088538402.9 median=191115856062.0 min=190971856062 max=191115856062 sd=42872467.0
+  l1_data_fee_wei: n=15 mean=12840538402.9 median=12843856062.0 min=12794091176 max=12843856062 sd=12413543.6
+  calldata_bytes: n=15 mean=292.0 median=292.0 min=292 max=292 sd=0.0
+invalid
+  gas_used: n=5 mean=29709.6 median=29712.0 min=29700 max=29712 sd=4.8
+  verify_gas: n=5 mean=3116.0 median=3116.0 min=3116 max=3116 sd=0.0
+  total_fee_wei: n=5 mean=191101456062.0 median=191115856062.0 min=191043856062 max=191115856062 sd=28800000.0
+  l1_data_fee_wei: n=5 mean=12843856062.0 median=12843856062.0 min=12843856062 max=12843856062 sd=0.0
+  calldata_bytes: n=5 mean=292.0 median=292.0 min=292 max=292 sd=0.0

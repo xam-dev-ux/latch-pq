@@ -48,3 +48,46 @@ statistics: `bench/results/fireblocks_mldsa44_sepolia.stats.txt`.
 - **Invalid signatures cost the same as valid ones** (no early exit in the verifier), so rejection is not cheaper.
 - At ETH/USD 1,580.74 (Coinbase spot, 2026-12-24T16:09Z) a mean transaction is ≈ $0.0145. Testnet gas prices; mainnet figures pending.
 - On Sepolia, execution is ≈ 98.4 % of the fee and the L1 data fee ≈ 1.6 %.
+
+## Baselines and comparison (Base Sepolia, same harness, same method)
+
+All three runs: 20 transactions (15 valid + 5 invalid), analysed identically (sorted by nonce, calldata matched to the fixture case,
+`Verified.ok` equal to the fixture's expectation for all 20, fee = `gasUsed × effectiveGasPrice + l1Fee`). Balance validation, per run:
+Σ receipt fees equals `balance(pre) − balance(post)` with **0 wei difference** and a sender nonce delta of exactly 20
+(ECDSA blocks 76035302–03, P-256 blocks 76035362–63, ML-DSA-44 blocks 76032853–54). Raw data and tx hashes: `bench/results/*.csv`; forge
+broadcasts: `bench/broadcasts/`.
+
+| scheme | variant | gas per tx | gas in call | calldata (B) | total fee (ETH) | data fee share | total fee (USD)¹ | × ECDSA fee | × ECDSA gas |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| ecdsa-secp256k1 | baseline | 29,708 | 3,116 | 292 | 1.911e-07 | 6.7 % | $0.000302 | 1.0× | 1.0× |
+| p256-precompile | baseline | 34,256 | 7,016 | 324 | 2.195e-07 | 6.4 % | $0.000347 | 1.1× | 1.2× |
+| fireblocks-mldsa44 | NIST | 1,291,482 | 1,226,356 | 2,820 | 9.185e-06 | 1.6 % | $0.014519 | 48.1× | 43.5× |
+
+¹ ETH/USD = 1580.74 (Coinbase spot, 2026-12-24T16:09Z). Means over the valid-signature transactions (n=15); invalid signatures cost the same within noise. Base Sepolia (testnet gas prices).
+
+Every row includes the same harness overhead (≈2.5–3.0k gas outside the verifier call plus the 21,000 base gas), so the multiples are for a
+whole transaction calling the harness, not for the bare verification. An ordinary account sending an ECDSA transaction would not pay the
+harness or the `ecrecover` call; the ECDSA row is a like-for-like baseline, not the cost of a normal transfer.
+
+### P-256 precompile: which price does Base charge?
+
+Gas inside the call (`gasLeftBefore − gasLeftAfter` around the STATICCALL): `ecrecover` 3,116 and P-256 at `0x100` 7,016, identical for valid and invalid inputs.
+`ecrecover` costs a flat 3,000, so the call overhead is 116 gas (warm-account access plus gas reads). Subtracting that same overhead from P-256:
+
+**7,016 − 116 = 6,900 gas, the EIP-7951 price. It is not the RIP-7212 price of 3,450.**
+
+The same numbers come out of a local revm run (7,016), and the earlier `eth_estimateGas` figure (~7,251 above intrinsic) was only an upper bound.
+This assumes both precompiles are warm and incur the same call overhead, which holds here (same harness, same call path). Failing inputs are charged the full price.
+Address: `0x0000000000000000000000000000000000000100` on Base Sepolia (and answers valid vectors on mainnet, see `bench/reproduction.md`; mainnet gas is not yet measured).
+
+### Where the gas of a transaction goes
+
+| | ECDSA | P-256 | ML-DSA-44 (Fireblocks) |
+|---|---:|---:|---:|
+| gasUsed | 29,712 | 34,262 | 1,291,504 |
+| base 21,000 + calldata (16/4 gas per byte) | 24,040 | 24,684 | 62,196 |
+| call incl. precompile / verifier | 3,116 | 7,016 | 1,226,262 |
+| harness dispatch, calldata copy, event | 2,556 | 2,562 | 3,046 |
+| EIP-7623 calldata floor (not binding) | 28,600 | 30,210 | 123,990 |
+
+(First transaction of each run. `gasUsed` is above the floor in all three, so the calldata floor does not set the gas used.)
