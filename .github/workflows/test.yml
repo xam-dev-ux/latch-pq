@@ -47,3 +47,26 @@ jobs:
 
       - name: Tests
         run: forge test -vvv
+
+  cli:
+    name: Signer CLI
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # Pure unit tests: no network, no keys. (The interop check against deployed verifiers needs an RPC and is run by hand.)
+      - name: Install, type-check, test
+        working-directory: cli
+        run: |
+          npm ci
+          npx tsc -p .
+          npm test

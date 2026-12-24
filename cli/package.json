@@ -1,0 +1,29 @@
+{
+  "name": "latch-cli",
+  "version": "0.1.0",
+  "description": "Signer for LatchVault: ML-DSA-44 (FIPS 204) keys, digests and signatures. Experimental, unaudited.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "latch": "./bin/latch.js"
+  },
+  "scripts": {
+    "build": "tsc -p .",
+    "test": "node --import tsx --test test/*.test.ts",
+    "latch": "tsx src/cli.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@noble/hashes": "^2.5.1",
+    "@noble/post-quantum": "^0.8.1",
+    "viem": "^2.58.15"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  }
+}

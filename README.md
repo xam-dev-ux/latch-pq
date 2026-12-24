@@ -1,7 +1,7 @@
 # BaseLatch (`latch-pq`)
 
 A reproducible measurement of what verifying a post-quantum signature costs on Base, in gas, ETH and dollars, with real transactions on Base Sepolia and Base mainnet.
-A minimal vault whose funds can only move with a valid ML-DSA-44 (FIPS 204) signature is the second part of the project and is **not built yet**.
+A minimal vault whose funds can only move with a valid ML-DSA-44 (FIPS 204) signature, and the signer that drives it, are the second part: see [The vault](#the-vault).
 
 > **Work in progress. Experimental and unaudited, including the upstream verifiers. Not for real funds.**
 >
@@ -27,6 +27,18 @@ One transaction through a small measurement harness per signature; fee = `gasUse
 - **Execution is 99.6–99.9 % of the fee; the L1 data fee is 0.06–0.4 %** for the ML-DSA/Falcon verifiers. The 2–3 kB signatures are not what makes verification expensive on Base today.
 - The two "Keccak" variants are EVM-tuned, **not interoperable** with NIST signers; they are reported separately.
 - Details, per-case data, setup and deployment costs, the Base Sepolia run, the hash-to-point two-gas-mode finding and projections for proposed precompiles (clearly marked as projections, not measurements): [`bench/REPORT.md`](bench/REPORT.md). Reproduction of the upstream results: [`bench/reproduction.md`](bench/reproduction.md). Raw data with transaction hashes: `bench/results/`.
+
+## The vault
+
+[`src/LatchVault.sol`](src/LatchVault.sol): holds ETH and ERC-20 tokens; **no owner, no admin, no upgrade path, no ECDSA fallback, no recovery** (lose the key, lose the funds).
+Funds move only with an ML-DSA-44 signature checked by the pinned Fireblocks verifier. Anyone may relay a signed withdrawal or key rotation (the relayer, an ordinary ECDSA account, only pays gas).
+The signed 32-byte digest binds a domain tag, chain id, vault address, action, all parameters, the current nonce and a deadline; the nonce increments before any external call, and
+withdrawals are guarded against reentrancy. Key rotation is signed by the current key.
+
+- Tests (`forge test`): 38 tests, including every negative case on its own (wrong key, tampered signature / amount / recipient / token / deadline, replay, other chain, other vault, expired, pre-rotation key, reentrancy through an ETH receiver and a token, bad key pointer) with **real ML-DSA-44 signatures** produced by the signer, plus fuzz tests that the digest binds every field and that no changed parameter is accepted.
+- Cost of one vault action on Base (gas of the vault call, real verifier): withdraw ETH 1,291,307; withdraw ERC-20 1,290,371; rotate key 1,265,536 (`snapshots/LatchVault.json`). Verification dominates; at the mainnet price measured above an action costs about one cent.
+- The signer CLI is in [`cli/`](cli/README.md); the guided flow is `scripts/vault_flow.sh`. Both are unaudited research code.
+- **Sharp edges:** the vault cannot check that a key pointer holds a genuine prepared key; rotating to a bad blob locks the vault forever (the CLI refuses to sign such a rotation). ML-DSA-44 is NIST category 2. The verifier, `@noble/post-quantum` and this vault are all unaudited.
 
 ## Deployed addresses
 
@@ -68,6 +80,7 @@ Upstream verifiers, used unmodified and pinned as git submodules; all MIT-licens
 - [ZKNox ETHFALCON](https://github.com/ZKNoxHQ/ETHFALCON) at `70ba38a006fd1d4b7cb916cdc6cc13b898fe02a3` (Falcon-512, ETHFALCON, EPERVIER, ETHEPERVIER).
 - [ZKNox ETHDILITHIUM](https://github.com/ZKNoxHQ/ETHDILITHIUM) at `a48fde4de05c80ad94a2355e13c6608f4c3aba7a`; its `mldsa-verity` branch at `62886bc9dfc7dea9e0ae3a87039dd2f006a1f291` (pinned, not measured).
 - [forge-std](https://github.com/foundry-rs/forge-std) v1.18.0.
+- [`@noble/post-quantum`](https://github.com/paulmillr/noble-post-quantum) 0.8.1 (MIT, Paul Miller), [`@noble/hashes`](https://github.com/paulmillr/noble-hashes) and [`viem`](https://viem.sh) (MIT) in the signer CLI; the signer's key-blob builder is a TypeScript port of Fireblocks' `prepare.py`.
 
 This project is data to inform the trade-offs that Base's and Ethereum's precompile specifications will discuss; it is not a competing proposal.
 

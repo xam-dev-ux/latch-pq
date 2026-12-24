@@ -24,6 +24,8 @@ fs_permissions = [
     { access = "read-write", path = "./bench/fixtures" },
     { access = "read", path = "./lib/fireblocks-mldsa/helpers" },
     { access = "read-write", path = "./bench/deployments" },
+    { access = "read", path = "./test/fixtures" },
+    { access = "read-write", path = "./snapshots" },
 ]
 
 # ETHFALCON family built with the upstream project's own toolchain (solc 0.8.25, cancun, no via-IR, 10000 runs).
