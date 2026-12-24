@@ -1,66 +1,27 @@
-## Foundry
+# BaseLatch (`latch-pq`)
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A lattice-based latch for Base: (1) a reproducible benchmark of what post-quantum signature verification costs on Base, in gas and dollars; (2) a minimal vault whose funds can only move with a valid ML-DSA-44 (FIPS 204) signature.
 
-Foundry consists of:
+>  **Work in progress. Experimental and unaudited, including the upstream verifiers. Not for real funds.**
+>
+> The vault and every upstream verifier it uses are unaudited research code. Testnet or symbolic amounts only. This is not a product.
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+## Benchmark results
 
-## Documentation
+_Pending — see `bench/REPORT.md` once measurements exist._
 
-https://book.getfoundry.sh/
+## Deployed addresses
 
-## Usage
+_None yet._
 
-### Build
+## Limitations
 
-```shell
-$ forge build
-```
+_To be filled in as results arrive._
 
-### Test
+## Related work
 
-```shell
-$ forge test
-```
+- [arXiv 2611.08108](https://arxiv.org/abs/2611.08108), *Post-Quantum Authentication of IoT Data on Ethereum: Signatures, the Calldata Floor, and Device-Signed Merkle Roots*: studies EVM verification of hash-based (LMS/HSS) signatures under Ethereum's calldata floor and transaction cap. This project is complementary: it measures lattice-based verifiers (ML-DSA, Falcon) on **Base**, where execution gas is cheap and the L2 data fee is the extra term that matters.
 
-### Format
+## Credits
 
-```shell
-$ forge fmt
-```
-
-### Gas Snapshots
-
-```shell
-$ forge snapshot
-```
-
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```
+_Upstream verifiers (with pinned commits and licenses) will be credited here: Fireblocks ML-DSA-44, ZKNox ETHFALCON, ZKNox ETHDILITHIUM._
