@@ -42,7 +42,7 @@ def main():
     for i, ((t, tx), c) in enumerate(zip(fetched, cases)):
         r = rpc(o.rpc, 'eth_getTransactionReceipt', [t['hash']])
         inp = tx['input'].lower()
-        for k in ('msg', 'sig', 'input'):
+        for k in ('msg', 'sig', 'input', 'payload'):
             if k in c and c[k][2:].lower() not in inp: sys.exit(f'STOP: tx {t["hash"]} calldata does not contain fixture case {i} field {k}')
         blk = rpc(o.rpc, 'eth_getBlockByNumber', [r['blockNumber'], False])
         ev = [l for l in r['logs'] if l['topics'][0].lower() == VERIFIED.lower()]

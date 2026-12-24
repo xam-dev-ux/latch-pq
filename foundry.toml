@@ -12,7 +12,7 @@ remappings = [
     "forge-std/=lib/forge-std/src/",
 ]
 fs_permissions = [
-    { access = "read", path = "./bench/fixtures" },
+    { access = "read-write", path = "./bench/fixtures" },
     { access = "read", path = "./lib/fireblocks-mldsa/helpers" },
     { access = "read-write", path = "./bench/deployments" },
 ]
