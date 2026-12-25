@@ -71,13 +71,13 @@ case "$STEP" in
     P="POINTER_$K"; [ -n "${!P:-}" ] || die "no pointer recorded for key $K"
     [ "$(onchain_pointer)" = "$(lower "${!P}")" ] || die "key $K does not control the vault right now (on-chain pointer is $(onchain_pointer))"
     guard
-    TMP="$(mktemp)"; $LATCH sign-withdraw --keystore "$(keyfile $K)" --vault "$VAULT" --to "$TO" --amount "$AMT" --ttl 3600 --rpc "$RPC" | tee "$TMP" >&2 || { rm -f "$TMP"; die "signing failed; nothing sent"; }
+    TMP="$(mktemp)"; $LATCH sign-withdraw --keystore "$(keyfile $K)" --vault "$VAULT" --to "$TO" --amount "$AMT" --ttl 3600 --rpc "$RPC" | tee "$TMP" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(k+':',d[k]) for k in ('vault','chainId','action','nonce','deadline','digest')];print('signature bytes:',(len(d['signature'])-2)//2)" >&2 || { rm -f "$TMP"; die "signing failed; nothing sent"; }
     $LATCH submit --vault "$VAULT" --rpc "$RPC" --calldata "$(python3 -c "import json;print(json.load(open('$TMP'))['calldata'])")"; rm -f "$TMP" ;;
   rotate)
     : "${VAULT:?run deploy-vault first}"; : "${POINTER_A:?}"; : "${POINTER_B:?run keygen B and deploy-key B first}"
     [ "$(onchain_pointer)" = "$(lower "$POINTER_A")" ] || die "key A does not control the vault (already rotated? on-chain pointer is $(onchain_pointer))"
     guard
-    TMP="$(mktemp)"; $LATCH sign-rotate --keystore "$(keyfile A)" --vault "$VAULT" --new-pointer "$POINTER_B" --new-pk-file "$(keyfile B).pub.hex" --ttl 3600 --rpc "$RPC" | tee "$TMP" >&2 || { rm -f "$TMP"; die "signing failed; nothing sent"; }
+    TMP="$(mktemp)"; $LATCH sign-rotate --keystore "$(keyfile A)" --vault "$VAULT" --new-pointer "$POINTER_B" --new-pk-file "$(keyfile B).pub.hex" --ttl 3600 --rpc "$RPC" | tee "$TMP" | python3 -c "import json,sys;d=json.load(sys.stdin);[print(k+':',d[k]) for k in ('vault','chainId','action','nonce','deadline','digest')];print('signature bytes:',(len(d['signature'])-2)//2)" >&2 || { rm -f "$TMP"; die "signing failed; nothing sent"; }
     $LATCH submit --vault "$VAULT" --rpc "$RPC" --calldata "$(python3 -c "import json;print(json.load(open('$TMP'))['calldata'])")"; rm -f "$TMP" ;;
   status)
     : "${VAULT:?run deploy-vault first}"; echo "vault $EXPL/address/$VAULT"; echo "balance: $(cast balance "$VAULT" --ether --rpc-url "$RPC") ETH"
