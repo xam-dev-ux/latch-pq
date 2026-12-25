@@ -3,6 +3,22 @@
 > Experimental research. All verifiers measured here are unaudited. The reference numbers are from **Base mainnet** (next section); the Base Sepolia runs that preceded them follow.
 > Dollar figures are secondary and dated; gas and ETH are the primary units.
 
+## Introduction
+
+**Question.** Ethereum signatures (ECDSA secp256k1) are not expected to survive a sufficiently large quantum computer. The NIST post-quantum standards (ML-DSA, FIPS 204) and Falcon-class schemes are candidates to replace them, but today no EVM chain has a precompile for them, so a contract that wants to check one has to do it in Solidity/Yul at the price of ordinary gas. This report measures **what that costs on Base today**: how much gas a verification uses, what the account actually pays once Base's L1 data fee is included, and what one-time setup each scheme needs.
+
+**What was measured.** Nine verification schemes, run through one common harness with the same fixtures: two classical baselines (ECDSA via `ecrecover`, P-256 via the 0x100 precompile) and seven post-quantum verifiers from three upstream projects: Fireblocks' ML-DSA-44, and ZKNox's ETHDILITHIUM (NIST mode and an EVM-tuned Keccak variant), Falcon-512, ETHFALCON, EPERVIER and ETHEPERVIER. Each scheme was sent as real transactions (5 valid signatures and 1 invalid one per scheme on Base mainnet, 15 valid per scheme on Base Sepolia) and the cost is read from the receipts, not estimated.
+
+**Headline results (Base mainnet, 2026-12-24, gas price ≈ 0.005 gwei).**
+- Verifying one signature in the EVM costs between **1.2M gas (Fireblocks ML-DSA-44) and 8.1M gas (ZKNox ETHDILITHIUM, NIST mode)**, against about 3k for ECDSA. In fees that is roughly **1 to 6 US cents** per verification at that gas price and ETH/USD, 43× to 271× the ECDSA transaction.
+- **Execution gas dominates**: the L1 data fee is 0.06–0.39 % of the fee for the post-quantum verifiers, so signature size is not today's bottleneck on Base; verification compute is.
+- **Sepolia gas matches mainnet gas** case by case (0 gas difference over 54 cases), so the testnet runs are a valid proxy for gas, though not for fees in ETH.
+- Some schemes need a **per-key setup transaction** (ML-DSA-44 public keys are stored as contract code, about 4.4M gas for Fireblocks) that does not recur per signature.
+
+**What this is not.** All verifiers are upstream research code and unaudited; this report measures cost, not security. The EVM-tuned Keccak variants are not interoperable with the NIST standards. The sections titled *Projections* are calculations from published proposals, not measurements, and are labelled as such. Dollar figures are secondary and depend on the gas price and ETH/USD rate stated next to them.
+
+**How to read it.** *Methodology* explains how fees were taken and validated. *Base mainnet* holds the reference table and findings. The *Base Sepolia* sections are the earlier testnet runs, with the baselines, setup costs and the two disclosures. *Projections* follows, then *Scope and limitations*. Raw data, scripts and transaction hashes are under `bench/results/`, `bench/scripts/` and `bench/broadcasts/`.
+
 ## Methodology
 
 **Ground truth is what the account paid.** For every measured transaction the fee is taken from the receipt, with every fee field Base exposes:
